@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../**/*.jsx';
+
+@theme {
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Syne', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-serif: Georgia, 'Times New Roman', serif;
+    --color-ink: #17110f;
+    --color-ink-deep: #1c1614;
+    --color-surface: #211a17;
+    --color-cream: #e9dfd2;
+    --color-paper: #d9cbbb;
+    --color-rust: #a24d32;
+    --color-copper: #d26a3d;
+    --color-copper-hover: #e98a58;
+    --color-peach: #ed9a6d;
+    --color-peach-soft: #f2b087;
+    --color-stone-muted: #a9978b;
+    --color-stone-dim: #b6a99e;
+    --color-stone-faint: #776b62;
+}
+
+@layer base {
+    html {
+        scroll-behavior: auto;
+    }
+
+    body {
+        margin: 0;
+        background-color: var(--color-ink);
+        color: var(--color-cream);
+        font-family: var(--font-sans);
+        overflow-x: hidden;
+    }
+}
+
+.barber-grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
