@@ -55,11 +55,11 @@ class LandingPageTest extends TestCase
     public function test_landing_formats_price_and_duration_for_the_frontend(): void
     {
         ShopSetting::factory()->create();
-        Service::factory()->create(['name' => 'Skin fade', 'price' => 32, 'duration_minutes' => 50, 'currency_symbol' => '€']);
+        Service::factory()->create(['name' => 'Skin fade', 'price' => 32, 'duration_minutes' => 50, 'currency_symbol' => 'S/']);
 
         $content = app(LandingPageContent::class)->build();
 
-        $this->assertSame('32€', $content['services'][0]['price']);
+        $this->assertSame('S/ 32', $content['services'][0]['price']);
         $this->assertSame('50 MIN', $content['services'][0]['duration']);
     }
 }

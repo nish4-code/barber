@@ -19,7 +19,7 @@ class ServiceSeeder extends Seeder
         foreach ($services as $index => $service) {
             Service::query()->updateOrCreate(
                 ['name' => $service['name']],
-                $service + ['currency_symbol' => '€', 'is_active' => true, 'sort_order' => $index + 1],
+                $service + ['currency_symbol' => 'S/', 'is_active' => true, 'sort_order' => $index + 1],
             );
         }
     }

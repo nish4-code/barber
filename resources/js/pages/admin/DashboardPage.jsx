@@ -3,7 +3,7 @@ import {
     CalendarCheck,
     CalendarClock,
     Clock,
-    Download,
+    FileDown,
     Minus,
     TrendingDown,
     TrendingUp,
@@ -65,7 +65,7 @@ function DeltaBadge({ changePercent, lowerIsBetter = false }) {
     const Icon = changePercent === 0 ? Minus : changePercent > 0 ? TrendingUp : TrendingDown;
 
     return (
-        <span className={`inline-flex items-center gap-1 text-xs font-medium ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
+        <span className={`inline-flex items-center gap-1 text-xs font-medium ${isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
             <Icon className="size-3" />
             {changePercent > 0 ? '+' : ''}
             {changePercent}% vs periodo anterior
@@ -164,7 +164,7 @@ export function DashboardPage() {
 
     const totalStatus = statusData.reduce((sum, item) => sum + item.count, 0);
     const maxServiceBookings = Math.max(1, ...report.top_services.map((service) => service.bookings));
-    const exportUrl = `/api/v1/admin/reports/bookings.csv?from=${report.period.from}&to=${report.period.to}`;
+    const pdfReportUrl = `/api/v1/admin/reports/pdf?from=${report.period.from}&to=${report.period.to}`;
 
     return (
         <div className="grid gap-6">
@@ -189,9 +189,9 @@ export function DashboardPage() {
                         </SelectContent>
                     </Select>
                     <Button variant="outline" asChild>
-                        <a href={exportUrl}>
-                            <Download />
-                            Exportar CSV
+                        <a href={pdfReportUrl}>
+                            <FileDown />
+                            Descargar PDF
                         </a>
                     </Button>
                 </div>
@@ -256,7 +256,7 @@ export function DashboardPage() {
                                 axisLine={false}
                                 width={44}
                                 allowDecimals={false}
-                                tickFormatter={(value) => (metric === 'revenue' ? `${value}€` : value)}
+                                tickFormatter={(value) => (metric === 'revenue' ? `S/ ${value}` : value)}
                             />
                             <ChartTooltip
                                 content={
@@ -360,7 +360,7 @@ export function DashboardPage() {
                                     <XAxis dataKey="hour" tickLine={false} axisLine={false} tickMargin={8} />
                                     <YAxis tickLine={false} axisLine={false} width={28} allowDecimals={false} />
                                     <ChartTooltip content={<ChartTooltipContent hideLabel />} />
-                                    <Bar dataKey="bookings" fill="#e9dfd2" radius={[4, 4, 0, 0]} />
+                                    <Bar dataKey="bookings" fill="var(--foreground)" fillOpacity={0.75} radius={[4, 4, 0, 0]} />
                                 </BarChart>
                             </ChartContainer>
                         )}

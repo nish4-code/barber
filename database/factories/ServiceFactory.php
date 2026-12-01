@@ -16,7 +16,7 @@ class ServiceFactory extends Factory
             'detail' => fake()->sentence(5),
             'duration_minutes' => fake()->randomElement([30, 45, 60]),
             'price' => fake()->randomFloat(2, 15, 60),
-            'currency_symbol' => '€',
+            'currency_symbol' => 'S/',
             'icon' => 'scissors',
             'is_featured' => false,
             'is_active' => true,

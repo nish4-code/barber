@@ -14,20 +14,32 @@ class DashboardReport
         $today = CarbonImmutable::today();
         $from = $today->subDays($days - 1)->startOfDay();
         $to = $today->endOfDay();
-        $previousFrom = $from->subDays($days);
-        $previousTo = $from->subSecond();
 
-        $current = $this->bookingsBetween($from, $to);
+        return $this->buildRange($from, $to);
+    }
+
+    public function buildRange(CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $start = $from->startOfDay();
+        $end = $to->endOfDay();
+        $days = max(1, (int) $start->diffInDays($end) + 1);
+        $previousFrom = $start->subDays($days);
+        $previousTo = $start->subSecond();
+
+        $current = $this->bookingsBetween($start, $end);
         $previous = $this->bookingsBetween($previousFrom, $previousTo);
 
         $currentMetrics = $this->metrics($current);
         $previousMetrics = $this->metrics($previous);
+        $topServices = $this->topServices($current);
+        $byWeekday = $this->byWeekday($current);
+        $byHour = $this->byHour($current);
 
         return [
             'period' => [
                 'days' => $days,
-                'from' => $from->toDateString(),
-                'to' => $to->toDateString(),
+                'from' => $start->toDateString(),
+                'to' => $end->toDateString(),
             ],
             'kpis' => [
                 'bookings' => $this->kpi($currentMetrics['bookings'], $previousMetrics['bookings']),
@@ -36,16 +48,51 @@ class DashboardReport
                 'cancellation_rate' => $this->kpi($currentMetrics['cancellation_rate'], $previousMetrics['cancellation_rate']),
                 'customers' => $this->kpi($currentMetrics['customers'], $previousMetrics['customers']),
             ],
-            'today_count' => $this->activeCount(Booking::query()->whereDate('starts_at', $today->toDateString())),
+            'today_count' => $this->activeCount(Booking::query()->whereDate('starts_at', CarbonImmutable::today()->toDateString())),
             'pending_count' => Booking::query()->where('status', BookingStatus::Pending->value)->count(),
             'upcoming_count' => $this->activeCount(Booking::query()->where('starts_at', '>=', now())),
-            'series' => $this->series($current, $from, $days),
-            'top_services' => $this->topServices($current),
+            'series' => $this->series($current, $start, $days),
+            'top_services' => $topServices,
             'status_breakdown' => $this->statusBreakdown($current),
-            'by_weekday' => $this->byWeekday($current),
-            'by_hour' => $this->byHour($current),
+            'by_weekday' => $byWeekday,
+            'by_hour' => $byHour,
             'top_customers' => $this->topCustomers($current),
             'upcoming' => $this->upcoming(),
+            'highlights' => $this->highlights($currentMetrics, $topServices, $byWeekday, $byHour),
+            'bookings_detail' => $current
+                ->sortByDesc('starts_at')
+                ->take(100)
+                ->map(fn (Booking $booking) => [
+                    'id' => $booking->id,
+                    'customer_name' => $booking->customer_name,
+                    'customer_phone' => $booking->customer_phone,
+                    'service_name' => $booking->service->name,
+                    'price' => (float) $booking->service->price,
+                    'starts_at' => $booking->starts_at->toIso8601String(),
+                    'status' => $booking->status->value,
+                    'notes' => $booking->notes,
+                ])
+                ->values()
+                ->all(),
+        ];
+    }
+
+    private function highlights(array $metrics, array $topServices, array $byWeekday, array $byHour): array
+    {
+        $weekdayNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+        $bestDay = collect($byWeekday)->sortByDesc('bookings')->first();
+        $bestHour = collect($byHour)->sortByDesc('bookings')->first();
+        $topService = $topServices[0] ?? null;
+
+        return [
+            'top_service_name' => $topService['name'] ?? null,
+            'top_service_bookings' => $topService['bookings'] ?? 0,
+            'top_service_revenue' => $topService['revenue'] ?? 0,
+            'busiest_day' => ($bestDay && $bestDay['bookings'] > 0) ? $weekdayNames[$bestDay['day_of_week']] : null,
+            'busiest_day_bookings' => $bestDay['bookings'] ?? 0,
+            'busiest_hour' => ($bestHour && $bestHour['bookings'] > 0) ? $bestHour['hour'] : null,
+            'busiest_hour_bookings' => $bestHour['bookings'] ?? 0,
+            'cancelled_rate' => $metrics['cancellation_rate'],
         ];
     }
 

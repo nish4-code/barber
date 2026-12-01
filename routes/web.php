@@ -20,7 +20,13 @@ Route::prefix('api/v1')->group(function () {
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
         Route::post('logout', [AdminAuthController::class, 'logout'])->name('logout');
         Route::get('me', [AdminAuthController::class, 'me'])->name('me');
+        Route::put('profile', [Admin\ProfileController::class, 'update'])->name('profile.update');
+        Route::put('profile/password', [Admin\ProfileController::class, 'updatePassword'])->name('profile.password');
         Route::get('dashboard', Admin\DashboardController::class)->name('dashboard');
+        Route::get('search', Admin\SearchController::class)->name('search');
+        Route::get('notifications', Admin\NotificationController::class)->name('notifications');
+        Route::get('reports/summary', [Admin\ReportController::class, 'summary'])->name('reports.summary');
+        Route::get('reports/pdf', [Admin\ReportController::class, 'pdf'])->name('reports.pdf');
         Route::get('reports/bookings.csv', [Admin\ReportController::class, 'bookingsCsv'])->name('reports.bookings');
         Route::get('settings', [Admin\SettingsController::class, 'show'])->name('settings.show');
         Route::put('settings', [Admin\SettingsController::class, 'update'])->name('settings.update');

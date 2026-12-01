@@ -13,7 +13,7 @@ export function ShopFooter({ config }) {
             </div>
 
             <div className="mt-[35px] md:mt-0">
-                <span className="block font-mono text-[11px] tracking-[0.12em] text-copper uppercase">
+                <span className="block font-sans text-[12px] font-medium tracking-[0.06em] text-copper uppercase">
                     VEN A VERNOS
                 </span>
                 <p className="mt-[15px] text-[12px] leading-[1.7] text-stone-muted">
@@ -27,7 +27,7 @@ export function ShopFooter({ config }) {
             </div>
 
             <div className="mt-[35px] md:mt-0">
-                <span className="block font-mono text-[11px] tracking-[0.12em] text-copper uppercase">
+                <span className="block font-sans text-[12px] font-medium tracking-[0.06em] text-copper uppercase">
                     SIGUE EL CORTE
                 </span>
                 <p className="mt-[15px] text-[12px] leading-[1.7] text-stone-muted">
@@ -37,7 +37,7 @@ export function ShopFooter({ config }) {
                 </p>
             </div>
 
-            <span className="absolute bottom-[25px] left-4 font-mono text-[10px] text-stone-faint md:right-[35px] md:left-auto">
+            <span className="absolute bottom-[25px] left-4 font-sans text-[11px] font-medium text-stone-faint md:right-[35px] md:left-auto">
                 © {config.brandFull} {config.year}
             </span>
         </footer>

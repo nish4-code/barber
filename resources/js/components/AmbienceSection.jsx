@@ -10,12 +10,12 @@ export function AmbienceSection({ config, onNavigate }) {
                 <img
                     src={config.images.ambience}
                     alt="Detalle de un corte y barba recién terminados"
-                    className="h-full w-full object-cover saturate-[0.7] sepia-[0.12]"
+                    className="h-full w-full object-cover saturate-[1.2] contrast-[1.05] brightness-[1.05]"
                 />
                 <div
                     className="pointer-events-none absolute inset-0"
                     style={{
-                        background: 'linear-gradient(0deg, rgba(23,17,15,.7), transparent 55%)',
+                        background: 'linear-gradient(0deg, rgba(36,24,18,.5), transparent 45%)',
                     }}
                 />
                 <span className="absolute bottom-[25px] left-[23px] z-[1] font-display text-[23px] leading-[1.05] font-semibold tracking-[-0.02em] text-cream md:text-[29px]">
@@ -28,7 +28,7 @@ export function AmbienceSection({ config, onNavigate }) {
             </div>
 
             <div>
-                <span className="reveal-heading block font-mono text-[11px] tracking-[0.12em] text-copper uppercase">
+                <span className="reveal-heading block font-sans text-[12px] font-medium tracking-[0.06em] text-copper uppercase">
                     EL AMBIENTE
                 </span>
                 <h2 className="reveal-heading mt-[23px] font-display text-[clamp(51px,5vw,74px)] leading-[0.98] font-semibold tracking-[-0.02em]">
@@ -50,7 +50,7 @@ export function AmbienceSection({ config, onNavigate }) {
                             className="flex items-center justify-between border-b border-cream/20 py-[15px]"
                         >
                             <b className="text-[13px] font-bold text-cream">{point.title}</b>
-                            <span className="font-mono text-[11px] text-stone-muted">
+                            <span className="font-sans text-[12px] font-medium text-stone-muted">
                                 {point.subtitle}
                             </span>
                         </div>

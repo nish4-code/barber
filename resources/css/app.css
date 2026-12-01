@@ -11,22 +11,27 @@
     --font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
     --font-serif: Georgia, 'Times New Roman', serif;
-    --color-ink: #17110f;
-    --color-ink-deep: #1c1614;
-    --color-surface: #211a17;
-    --color-cream: #e9dfd2;
-    --color-paper: #d9cbbb;
-    --color-rust: #a24d32;
-    --color-copper: #d26a3d;
-    --color-copper-hover: #e98a58;
-    --color-peach: #ed9a6d;
-    --color-peach-soft: #f2b087;
-    --color-stone-muted: #a9978b;
-    --color-stone-dim: #b6a99e;
-    --color-stone-faint: #776b62;
+    --color-ink: #241812;
+    --color-ink-deep: #2b1d16;
+    --color-surface: #35261d;
+    --color-cream: #fbf3e8;
+    --color-paper: #eadcca;
+    --color-rust: #c4552f;
+    --color-copper: #ff7a2e;
+    --color-copper-hover: #ff9a4d;
+    --color-peach: #ffb878;
+    --color-peach-soft: #ffc197;
+    --color-stone-muted: #d8c6b4;
+    --color-stone-dim: #d3c3b6;
+    --color-stone-faint: #a0917f;
 }
 
 @layer base {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: rgb(255 122 46 / 0.45) var(--color-ink);
+    }
+
     html {
         scroll-behavior: auto;
     }
@@ -37,6 +42,27 @@
         color: var(--color-cream);
         font-family: var(--font-sans);
         overflow-x: hidden;
+        background-image: radial-gradient(900px circle at 85% -5%, rgb(255 122 46 / 0.14), transparent 60%), radial-gradient(800px circle at 0% 45%, rgb(255 160 90 / 0.07), transparent 60%);
+        background-attachment: fixed;
+    }
+
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--color-ink);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background-color: rgb(255 122 46 / 0.42);
+        border-radius: 9999px;
+        border: 2px solid var(--color-ink);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: var(--color-copper);
     }
 }
 

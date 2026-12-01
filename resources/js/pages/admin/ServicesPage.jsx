@@ -9,14 +9,20 @@ const iconOptions = [
     { value: 'sparkle', label: 'Destacado' },
 ];
 
+const currencyOptions = [
+    { value: 'S/', label: 'Soles (S/)' },
+    { value: '$', label: 'Dólares ($)' },
+    { value: '€', label: 'Euros (€)' },
+];
+
 const serviceFields = [
     { name: 'name', label: 'Nombre', type: 'text' },
-    { name: 'detail', label: 'Descripción corta', type: 'text' },
+    { name: 'sort_order', label: 'Orden', type: 'number' },
+    { name: 'detail', label: 'Descripción corta', type: 'text', fullWidth: true },
     { name: 'duration_minutes', label: 'Duración (minutos)', type: 'number' },
     { name: 'price', label: 'Precio', type: 'number', step: '0.01' },
-    { name: 'currency_symbol', label: 'Símbolo de moneda', type: 'text' },
+    { name: 'currency_symbol', label: 'Moneda', type: 'select', options: currencyOptions },
     { name: 'icon', label: 'Ícono', type: 'select', options: iconOptions },
-    { name: 'sort_order', label: 'Orden', type: 'number' },
     { name: 'is_featured', label: 'Destacado como favorito', type: 'switch' },
     { name: 'is_active', label: 'Visible en la landing', type: 'switch' },
 ];
@@ -32,7 +38,7 @@ const serviceColumns = [
         ),
     },
     { header: 'Duración', render: (service) => `${service.duration_minutes} min` },
-    { header: 'Precio', render: (service) => formatMoney(service.price) },
+    { header: 'Precio', render: (service) => formatMoney(service.price, service.currency_symbol) },
     {
         header: 'Estado',
         render: (service) => (
@@ -51,7 +57,7 @@ const emptyService = {
     detail: '',
     duration_minutes: 45,
     price: 0,
-    currency_symbol: '€',
+    currency_symbol: 'S/',
     icon: 'scissors',
     sort_order: 0,
     is_featured: false,

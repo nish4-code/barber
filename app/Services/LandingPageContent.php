@@ -78,6 +78,10 @@ class LandingPageContent
     {
         $amount = rtrim(rtrim(number_format((float) $service->price, 2, '.', ''), '0'), '.');
 
-        return $amount.$service->currency_symbol;
+        if ($service->currency_symbol === '€') {
+            return $amount.$service->currency_symbol;
+        }
+
+        return $service->currency_symbol.' '.$amount;
     }
 }

@@ -18,6 +18,9 @@ class UpdateBooking extends FormRequest
         return [
             'status' => ['required', Rule::enum(BookingStatus::class)],
             'notes' => ['nullable', 'string', 'max:500'],
+            'date' => ['nullable', 'required_with:time', 'date_format:Y-m-d'],
+            'time' => ['nullable', 'required_with:date', 'date_format:H:i'],
+            'notify_email' => ['nullable', 'boolean'],
         ];
     }
 }

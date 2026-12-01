@@ -158,7 +158,7 @@ export function BarberLandingPage({ config }) {
             setIsMenuOpen(false);
 
             if (lenisRef.current) {
-                lenisRef.current.scrollTo(target);
+                lenisRef.current.scrollTo(target, { offset: href === '#inicio' ? 0 : -72 });
             } else {
                 target.scrollIntoView({ behavior: 'smooth' });
             }
@@ -181,8 +181,8 @@ export function BarberLandingPage({ config }) {
     }, []);
 
     return (
-        <div ref={pageRef} className="relative min-h-screen bg-ink text-cream">
-            <div className="barber-grain pointer-events-none fixed inset-0 z-30 opacity-5" />
+        <div ref={pageRef} className="relative min-h-screen text-cream">
+            <div className="barber-grain pointer-events-none fixed inset-0 z-30 opacity-[0.03]" />
             <div
                 ref={cursorRef}
                 className="pointer-events-none fixed -top-48 -left-48 z-40 hidden size-[180px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-copper/40 opacity-40 md:block"

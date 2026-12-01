@@ -196,25 +196,57 @@ export function CollectionEditor({ title, description, endpoint, itemLabel, fiel
             </CardContent>
 
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-                    <form onSubmit={saveItem} className="grid gap-4">
+                <DialogContent className={`max-h-[90vh] overflow-y-auto ${fields.length > 4 ? 'sm:max-w-2xl' : 'sm:max-w-lg'}`}>
+                    <form onSubmit={saveItem} className="grid gap-5">
                         <DialogHeader>
                             <DialogTitle>{editingItem ? `Editar ${itemLabel.toLowerCase()}` : `Nuevo ${itemLabel.toLowerCase()}`}</DialogTitle>
                             <DialogDescription>Los cambios se reflejan en la landing al guardar.</DialogDescription>
                         </DialogHeader>
-                        {fields.map((field) => (
-                            <FormField
-                                key={field.name}
-                                id={`field-${field.name}`}
-                                label={field.label}
-                            >
-                                <FieldControl
-                                    field={field}
-                                    value={values[field.name]}
-                                    onChange={(nextValue) => setValues((previous) => ({ ...previous, [field.name]: nextValue }))}
-                                />
-                            </FormField>
-                        ))}
+                        <div className={fields.length > 4 ? 'grid grid-cols-1 gap-4 sm:grid-cols-2' : 'grid gap-4'}>
+                            {fields.map((field) => {
+                                const spanClass = field.fullWidth || field.type === 'textarea' ? 'sm:col-span-2' : '';
+
+                                if (field.type === 'switch') {
+                                    return (
+                                        <div
+                                            key={field.name}
+                                            className={`flex items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 ${spanClass}`}
+                                        >
+                                            <label
+                                                htmlFor={`field-${field.name}`}
+                                                className="cursor-pointer text-sm leading-none font-medium"
+                                            >
+                                                {field.label}
+                                            </label>
+                                            <FieldControl
+                                                field={field}
+                                                value={values[field.name]}
+                                                onChange={(nextValue) =>
+                                                    setValues((previous) => ({ ...previous, [field.name]: nextValue }))
+                                                }
+                                            />
+                                        </div>
+                                    );
+                                }
+
+                                return (
+                                    <FormField
+                                        key={field.name}
+                                        id={`field-${field.name}`}
+                                        label={field.label}
+                                        className={spanClass}
+                                    >
+                                        <FieldControl
+                                            field={field}
+                                            value={values[field.name]}
+                                            onChange={(nextValue) =>
+                                                setValues((previous) => ({ ...previous, [field.name]: nextValue }))
+                                            }
+                                        />
+                                    </FormField>
+                                );
+                            })}
+                        </div>
                         <DialogFooter>
                             <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                                 Cancelar

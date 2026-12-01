@@ -7,7 +7,7 @@ export function IntroSection({ config }) {
                 <Sparkle className="size-[52px] fill-copper text-copper md:size-[76px]" strokeWidth={1.1} aria-hidden="true" />
             </div>
             <div>
-                <span className="reveal-heading block font-mono text-[11px] tracking-[0.12em] text-copper uppercase">
+                <span className="reveal-heading block font-sans text-[12px] font-medium tracking-[0.06em] text-copper uppercase">
                     NO ES SOLO UN CORTE
                 </span>
                 <h2 className="reveal-heading mt-[23px] font-display text-[clamp(51px,5vw,74px)] leading-[0.98] font-semibold tracking-[-0.02em]">

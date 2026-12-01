@@ -8,7 +8,7 @@ export const bookingStatusLabels = {
 };
 
 export const formatDateTime = (isoString) =>
-    new Date(isoString).toLocaleString('es-ES', {
+    new Date(isoString).toLocaleString('es-PE', {
         weekday: 'short',
         day: 'numeric',
         month: 'short',
@@ -16,5 +16,15 @@ export const formatDateTime = (isoString) =>
         minute: '2-digit',
     });
 
-export const formatMoney = (amount) =>
-    new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(Number(amount));
+export const formatMoney = (amount, currencySymbol = 'S/') => {
+    const formatted = new Intl.NumberFormat('es-PE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    }).format(Number(amount));
+
+    if (currencySymbol === '€') {
+        return `${formatted} €`;
+    }
+
+    return `${currencySymbol} ${formatted}`;
+};

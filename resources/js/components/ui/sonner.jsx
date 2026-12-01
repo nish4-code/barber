@@ -8,11 +8,12 @@ import {
 import { Toaster as Sonner } from "sonner";
 
 const Toaster = ({
+  theme = "dark",
   ...props
 }) => {
   return (
     <Sonner
-      theme="dark"
+      theme={theme}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,

@@ -74,4 +74,39 @@ class DashboardReportTest extends TestCase
         $response->assertOk();
         $this->assertStringContainsString('Marco Ruiz', $response->streamedContent());
     }
+
+    public function test_backend_generates_real_pdf_report_for_admin(): void
+    {
+        $service = Service::factory()->create(['name' => 'Corte clásico', 'price' => 28]);
+        Booking::factory()->create([
+            'service_id' => $service->id,
+            'customer_name' => 'Luis Paredes',
+            'starts_at' => now()->subDay(),
+            'ends_at' => now()->subDay()->addMinutes(45),
+            'status' => BookingStatus::Completed,
+        ]);
+
+        $response = $this->actingAs(User::factory()->admin()->create())
+            ->get('/api/v1/admin/reports/pdf');
+
+        $response->assertOk();
+        $response->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-', $response->getContent());
+    }
+
+    public function test_report_summary_endpoint_returns_highlights(): void
+    {
+        $service = Service::factory()->create(['name' => 'Skin fade', 'price' => 32]);
+        Booking::factory()->create([
+            'service_id' => $service->id,
+            'starts_at' => now()->subDay(),
+            'ends_at' => now()->subDay()->addMinutes(50),
+            'status' => BookingStatus::Completed,
+        ]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->getJson('/api/v1/admin/reports/summary')
+            ->assertOk()
+            ->assertJsonPath('data.highlights.top_service_name', 'Skin fade');
+    }
 }

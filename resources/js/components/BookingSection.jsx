@@ -58,7 +58,7 @@ const primaryButtonClass =
     'inline-flex cursor-pointer items-center justify-center gap-3 border-0 bg-copper px-6 py-4 text-[13px] font-bold text-[#241512] transition-all duration-300 hover:-translate-y-0.5 hover:bg-copper-hover disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-cream/10 disabled:text-stone-muted';
 
 const ghostButtonClass =
-    'inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent px-1 py-2 font-mono text-[11px] tracking-[0.12em] text-stone-muted uppercase transition-colors duration-200 hover:text-cream';
+    'inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent px-1 py-2 font-sans text-[12px] font-medium tracking-[0.06em] text-stone-muted uppercase transition-colors duration-200 hover:text-cream';
 
 const inputClass =
     'w-full border border-cream/20 bg-ink/40 px-4 py-3.5 text-[13px] text-cream outline-none transition-colors duration-200 placeholder:text-stone-muted focus:border-copper';
@@ -79,7 +79,7 @@ function Stepper({ currentIndex, onGoTo }) {
                             className={`flex items-center gap-2 border-0 bg-transparent p-0 ${isDone ? 'cursor-pointer' : 'cursor-default'}`}
                         >
                             <span
-                                className={`flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] transition-colors duration-300 ${
+                                className={`flex size-7 shrink-0 items-center justify-center rounded-full border font-sans text-[12px] font-medium transition-colors duration-300 ${
                                     isDone
                                         ? 'border-copper bg-copper text-[#241512]'
                                         : isCurrent
@@ -90,7 +90,7 @@ function Stepper({ currentIndex, onGoTo }) {
                                 {isDone ? <Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" /> : index + 1}
                             </span>
                             <span
-                                className={`hidden font-mono text-[11px] tracking-[0.12em] uppercase sm:inline ${
+                                className={`hidden font-sans text-[12px] font-medium tracking-[0.06em] uppercase sm:inline ${
                                     isCurrent ? 'text-cream' : 'text-stone-muted'
                                 }`}
                             >
@@ -112,7 +112,7 @@ function SummaryRow({ icon: Icon, label, value, isPlaceholder }) {
         <div className="flex items-start gap-3 border-b border-cream/10 py-4 last:border-0">
             <Icon className="mt-0.5 size-4 shrink-0 text-copper" strokeWidth={1.6} aria-hidden="true" />
             <div className="grid gap-1">
-                <span className="font-mono text-[11px] tracking-[0.1em] text-stone-muted uppercase">{label}</span>
+                <span className="font-sans text-[12px] font-medium tracking-[0.05em] text-stone-muted uppercase">{label}</span>
                 <span className={`text-[13px] capitalize ${isPlaceholder ? 'text-stone-faint' : 'text-cream'}`}>
                     {value}
                 </span>
@@ -130,7 +130,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
     const [isLoadingSlots, setIsLoadingSlots] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    const [customer, setCustomer] = useState({ customer_name: '', customer_phone: '', customer_email: '' });
+    const [customer, setCustomer] = useState({ customer_name: '', customer_phone: '', customer_email: '', notes: '' });
     const [confirmedBooking, setConfirmedBooking] = useState(null);
     const panelRef = useRef(null);
 
@@ -220,6 +220,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                 customer_name: customer.customer_name,
                 customer_phone: customer.customer_phone,
                 customer_email: customer.customer_email || null,
+                notes: customer.notes || null,
             });
 
             setConfirmedBooking(payload.data);
@@ -244,7 +245,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
         setWeekStart(0);
         setConfirmedBooking(null);
         setErrorMessage('');
-        setCustomer({ customer_name: '', customer_phone: '', customer_email: '' });
+        setCustomer({ customer_name: '', customer_phone: '', customer_email: '', notes: '' });
     };
 
     const dateSummary = selectedDate ? formatLongDate(selectedDate) : 'Por elegir';
@@ -253,11 +254,11 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
     return (
         <section
             id="reservar"
-            className="relative border-t border-cream/20 bg-gradient-to-b from-ink via-[#1d1512] to-ink"
+            className="relative border-t border-cream/20 bg-gradient-to-b from-ink via-[#2e2019] to-ink"
         >
             <div className="mx-auto max-w-[1480px] px-4 py-[90px] md:px-6 lg:px-8 md:py-[130px]">
                 <div className="mb-[45px] max-w-[560px] md:mb-[65px]">
-                    <span className="reveal-heading block font-mono text-[11px] tracking-[0.12em] text-copper uppercase">
+                    <span className="reveal-heading block font-sans text-[12px] font-medium tracking-[0.06em] text-copper uppercase">
                         RESERVA ONLINE · EN 3 PASOS
                     </span>
                     <h2 className="reveal-heading mt-[23px] font-display text-[clamp(51px,6vw,88px)] leading-[0.98] font-semibold tracking-[-0.02em]">
@@ -273,7 +274,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
 
                 <div className="booking-card grid border border-cream/20 bg-surface shadow-[0_30px_80px_rgba(0,0,0,0.35)] lg:grid-cols-[0.8fr_1.5fr]">
                     <aside className="border-b border-cream/15 bg-ink/50 p-6 md:p-8 lg:border-r lg:border-b-0">
-                        <span className="font-mono text-[11px] tracking-[0.12em] text-copper uppercase">Tu reserva</span>
+                        <span className="font-sans text-[12px] font-medium tracking-[0.06em] text-copper uppercase">Tu reserva</span>
                         <div className="mt-4">
                             <SummaryRow
                                 icon={Scissors}
@@ -363,7 +364,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                                         <span className="text-[13px] leading-[1.5] text-stone-muted">{service.detail}</span>
                                                     </div>
                                                     <div className="flex items-baseline justify-between border-t border-cream/10 pt-3">
-                                                        <span className="font-mono text-[11px] tracking-[0.1em] text-stone-muted">
+                                                        <span className="font-sans text-[12px] font-medium tracking-[0.05em] text-stone-muted">
                                                             {service.duration}
                                                         </span>
                                                         <strong className="font-display text-[24px] font-semibold tracking-[-0.02em]">
@@ -371,7 +372,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                                         </strong>
                                                     </div>
                                                     {service.featured && (
-                                                        <i className="absolute top-0 right-0 translate-x-0 -translate-y-1/2 border border-copper bg-surface px-2 py-1 font-mono text-[10px] tracking-[0.1em] text-copper uppercase not-italic">
+                                                        <i className="absolute top-0 right-0 translate-x-0 -translate-y-1/2 border border-copper bg-surface px-2 py-1 font-sans text-[11px] font-medium tracking-[0.05em] text-copper uppercase not-italic">
                                                             Favorito
                                                         </i>
                                                     )}
@@ -427,7 +428,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                                         }`}
                                                     >
                                                         <span
-                                                            className={`font-mono text-[10px] tracking-[0.08em] ${
+                                                            className={`font-sans text-[11px] font-medium tracking-[0.03em] ${
                                                                 isSelected ? 'text-[#241512]' : 'text-stone-muted'
                                                             }`}
                                                         >
@@ -435,7 +436,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                                         </span>
                                                         <b className="font-display text-[20px] leading-none">{day.dayNumber}</b>
                                                         <span
-                                                            className={`font-mono text-[10px] tracking-[0.08em] ${
+                                                            className={`font-sans text-[11px] font-medium tracking-[0.03em] ${
                                                                 isSelected ? 'text-[#241512]' : 'text-stone-muted'
                                                             }`}
                                                         >
@@ -474,7 +475,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                             <div className="grid gap-6">
                                                 {groupedSlots.map((group) => (
                                                     <div key={group.label}>
-                                                        <span className="mb-3 block font-mono text-[11px] tracking-[0.16em] text-stone-muted uppercase">
+                                                        <span className="mb-3 block font-sans text-[12px] font-medium tracking-[0.06em] text-stone-muted uppercase">
                                                             {group.label}
                                                         </span>
                                                         <div className="grid grid-cols-4 gap-2 md:grid-cols-5">
@@ -483,7 +484,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                                                     key={slot}
                                                                     type="button"
                                                                     onClick={() => setSelectedTime(slot)}
-                                                                    className={`cursor-pointer border py-3 font-mono text-[13px] transition-colors duration-200 ${
+                                                                    className={`cursor-pointer border py-3 font-sans text-[14px] font-medium transition-colors duration-200 ${
                                                                         selectedTime === slot
                                                                             ? 'border-copper bg-copper text-[#241512]'
                                                                             : 'border-cream/20 bg-transparent text-cream hover:border-cream/50'
@@ -527,7 +528,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                     </p>
                                     <div className="grid gap-4">
                                         <label className="grid gap-2">
-                                            <span className="font-mono text-[11px] tracking-[0.1em] text-stone-muted uppercase">Nombre</span>
+                                            <span className="font-sans text-[12px] font-medium tracking-[0.05em] text-stone-muted uppercase">Nombre</span>
                                             <input
                                                 required
                                                 type="text"
@@ -539,7 +540,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                             />
                                         </label>
                                         <label className="grid gap-2">
-                                            <span className="font-mono text-[11px] tracking-[0.1em] text-stone-muted uppercase">Teléfono</span>
+                                            <span className="font-sans text-[12px] font-medium tracking-[0.05em] text-stone-muted uppercase">Teléfono</span>
                                             <input
                                                 required
                                                 type="tel"
@@ -551,7 +552,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                             />
                                         </label>
                                         <label className="grid gap-2">
-                                            <span className="font-mono text-[11px] tracking-[0.1em] text-stone-muted uppercase">
+                                            <span className="font-sans text-[12px] font-medium tracking-[0.05em] text-stone-muted uppercase">
                                                 Correo (opcional)
                                             </span>
                                             <input
@@ -560,6 +561,18 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                                 placeholder="tu@correo.com"
                                                 value={customer.customer_email}
                                                 onChange={updateCustomerField('customer_email')}
+                                                className={inputClass}
+                                            />
+                                        </label>
+                                        <label className="grid gap-2">
+                                            <span className="font-sans text-[12px] font-medium tracking-[0.05em] text-stone-muted uppercase">
+                                                Observaciones (opcional)
+                                            </span>
+                                            <textarea
+                                                rows={2}
+                                                placeholder="Ej. degradado bajo, perfilado a navaja..."
+                                                value={customer.notes}
+                                                onChange={updateCustomerField('notes')}
                                                 className={inputClass}
                                             />
                                         </label>
@@ -593,7 +606,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                         {selectedService.name} el {formatLongDate(selectedDate)} a las {selectedTime}. Te contactaremos al{' '}
                                         {customer.customer_phone} si hay algún cambio.
                                     </p>
-                                    <span className="mt-5 border border-cream/20 px-3 py-1.5 font-mono text-[11px] tracking-[0.1em] text-copper">
+                                    <span className="mt-5 border border-cream/20 px-3 py-1.5 font-sans text-[12px] font-medium tracking-[0.05em] text-copper">
                                         RESERVA N.º {confirmedBooking.id}
                                     </span>
                                     <button type="button" onClick={restartBooking} className={`mt-8 ${ghostButtonClass}`}>

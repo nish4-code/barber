@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Mail\BookingRescheduledMail;
 use App\Models\Booking;
 use App\Models\Service;
 use App\Models\ShopSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -22,7 +24,7 @@ class AdminApiTest extends TestCase
             'detail' => 'Corte con toalla caliente',
             'duration_minutes' => 60,
             'price' => 35.5,
-            'currency_symbol' => '€',
+            'currency_symbol' => 'S/',
             'icon' => 'scissors',
             'is_featured' => false,
             'is_active' => true,
@@ -146,5 +148,184 @@ class AdminApiTest extends TestCase
 
         $this->assertDatabaseHas('business_hours', ['day_of_week' => 0, 'is_closed' => true]);
         $this->assertDatabaseHas('business_hours', ['day_of_week' => 3, 'is_closed' => false]);
+    }
+
+    public function test_admin_can_search_bookings_and_services(): void
+    {
+        $service = Service::factory()->create(['name' => 'Barba real']);
+        Booking::factory()->create(['service_id' => $service->id, 'customer_name' => 'Carlos Vega']);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->getJson('/api/v1/admin/search?q=Barba')
+            ->assertOk()
+            ->assertJsonPath('data.services.0.name', 'Barba real')
+            ->assertJsonPath('data.bookings.0.customer_name', 'Carlos Vega');
+    }
+
+    public function test_admin_can_fetch_notifications(): void
+    {
+        $booking = Booking::factory()->create(['customer_name' => 'Diego Salas']);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->getJson('/api/v1/admin/notifications')
+            ->assertOk()
+            ->assertJsonPath('data.pending_count', 1)
+            ->assertJsonPath('data.latest_id', $booking->id)
+            ->assertJsonPath('data.items.0.customer_name', 'Diego Salas');
+    }
+
+    public function test_admin_can_reschedule_booking_and_optionally_notify_by_email(): void
+    {
+        Mail::fake();
+        ShopSetting::factory()->create();
+        $service = Service::factory()->create(['duration_minutes' => 45]);
+        $booking = Booking::factory()->create([
+            'service_id' => $service->id,
+            'customer_email' => 'cliente@example.com',
+            'starts_at' => now()->addDays(2)->setTime(11, 0),
+            'ends_at' => now()->addDays(2)->setTime(11, 45),
+        ]);
+
+        $newDate = now()->addDays(3)->format('Y-m-d');
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->putJson("/api/v1/admin/bookings/{$booking->id}", [
+                'status' => 'confirmed',
+                'date' => $newDate,
+                'time' => '15:30',
+                'notify_email' => true,
+            ])
+            ->assertOk()
+            ->assertJsonPath('meta.email_sent', true);
+
+        Mail::assertSent(BookingRescheduledMail::class, fn (BookingRescheduledMail $mail) => $mail->hasTo('cliente@example.com'));
+    }
+
+    public function test_rescheduling_without_notify_email_does_not_send_mail(): void
+    {
+        Mail::fake();
+        $service = Service::factory()->create(['duration_minutes' => 45]);
+        $booking = Booking::factory()->create([
+            'service_id' => $service->id,
+            'customer_email' => 'cliente@example.com',
+            'starts_at' => now()->addDays(2)->setTime(11, 0),
+            'ends_at' => now()->addDays(2)->setTime(11, 45),
+        ]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->putJson("/api/v1/admin/bookings/{$booking->id}", [
+                'status' => 'confirmed',
+                'date' => now()->addDays(4)->format('Y-m-d'),
+                'time' => '16:00',
+                'notify_email' => false,
+            ])
+            ->assertOk()
+            ->assertJsonPath('meta.email_sent', false);
+
+        Mail::assertNothingSent();
+    }
+
+    public function test_admin_can_update_profile_and_password(): void
+    {
+        $admin = User::factory()->admin()->create(['email' => 'old@example.com']);
+
+        $this->actingAs($admin)
+            ->putJson('/api/v1/admin/profile', [
+                'name' => 'Barbero Jefe',
+                'email' => 'new@example.com',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Barbero Jefe')
+            ->assertJsonPath('data.email', 'new@example.com');
+
+        $this->actingAs($admin)
+            ->putJson('/api/v1/admin/profile/password', [
+                'current_password' => 'wrong-password',
+                'password' => 'newsecret123',
+                'password_confirmation' => 'newsecret123',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('current_password');
+
+        $this->actingAs($admin)
+            ->putJson('/api/v1/admin/profile/password', [
+                'current_password' => 'password',
+                'password' => 'newsecret123',
+                'password_confirmation' => 'newsecret123',
+            ])
+            ->assertNoContent();
+    }
+
+    public function test_bookings_are_ordered_from_nearest_upcoming_then_recent_past(): void
+    {
+        $service = Service::factory()->create();
+
+        Booking::factory()->create([
+            'service_id' => $service->id,
+            'customer_name' => 'Futuro lejano',
+            'starts_at' => now()->addDays(5),
+            'ends_at' => now()->addDays(5)->addMinutes(30),
+        ]);
+        Booking::factory()->create([
+            'service_id' => $service->id,
+            'customer_name' => 'Próxima cita',
+            'starts_at' => now()->addHours(2),
+            'ends_at' => now()->addHours(2)->addMinutes(30),
+        ]);
+        Booking::factory()->create([
+            'service_id' => $service->id,
+            'customer_name' => 'Pasado reciente',
+            'starts_at' => now()->subHours(3),
+            'ends_at' => now()->subHours(2),
+        ]);
+        Booking::factory()->create([
+            'service_id' => $service->id,
+            'customer_name' => 'Pasado antiguo',
+            'starts_at' => now()->subDays(4),
+            'ends_at' => now()->subDays(4)->addMinutes(30),
+        ]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->getJson('/api/v1/admin/bookings')
+            ->assertOk()
+            ->assertJsonPath('data.0.customer_name', 'Próxima cita')
+            ->assertJsonPath('data.1.customer_name', 'Futuro lejano')
+            ->assertJsonPath('data.2.customer_name', 'Pasado reciente')
+            ->assertJsonPath('data.3.customer_name', 'Pasado antiguo');
+    }
+
+    public function test_bookings_can_be_filtered_by_search_service_and_scope(): void
+    {
+        $fade = Service::factory()->create(['name' => 'Skin fade']);
+        $beard = Service::factory()->create(['name' => 'Barba clásica']);
+
+        Booking::factory()->create([
+            'service_id' => $fade->id,
+            'customer_name' => 'Mateo Quintero',
+            'customer_phone' => '987654321',
+            'starts_at' => now()->addHours(3),
+            'ends_at' => now()->addHours(4),
+        ]);
+        Booking::factory()->create([
+            'service_id' => $beard->id,
+            'customer_name' => 'Jorge Luna',
+            'customer_phone' => '911222333',
+            'starts_at' => now()->subDays(2),
+            'ends_at' => now()->subDays(2)->addMinutes(30),
+        ]);
+
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->getJson('/api/v1/admin/bookings?q=987654')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.customer_name', 'Mateo Quintero');
+
+        $this->actingAs($admin)
+            ->getJson('/api/v1/admin/bookings?service_id='.$beard->id.'&scope=past')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.customer_name', 'Jorge Luna');
     }
 }

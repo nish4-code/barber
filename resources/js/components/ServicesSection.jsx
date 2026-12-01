@@ -8,7 +8,7 @@ export function ServicesSection({ services, onSelectService }) {
         >
             <div className="mb-[32px] block md:mb-[55px] md:flex md:items-end md:justify-between">
                 <div>
-                    <span className="reveal-heading block font-mono text-[11px] tracking-[0.12em] text-copper uppercase">
+                    <span className="reveal-heading block font-sans text-[12px] font-medium tracking-[0.06em] text-copper uppercase">
                         LA CARTA
                     </span>
                     <h2 className="reveal-heading mt-[23px] font-display text-[clamp(51px,5vw,74px)] leading-[0.98] font-semibold tracking-[-0.02em]">
@@ -36,23 +36,23 @@ export function ServicesSection({ services, onSelectService }) {
                                 : 'bg-transparent px-0 text-cream hover:bg-surface hover:px-[8px] hover:text-peach-soft md:px-[10px] md:hover:px-[22px]'
                         }`}
                     >
-                        <span className="font-mono text-[11px] text-stone-muted md:text-[11px]">
+                        <span className="font-sans text-[12px] font-medium text-stone-muted md:text-[13px]">
                             {String(index + 1).padStart(2, '0')}
                         </span>
                         <span className="block">
                             <b className="flex flex-wrap items-center font-display text-[17px] font-semibold tracking-[-0.02em] md:text-[24px]">
                                 <span>{service.name}</span>
                                 {service.featured && (
-                                    <i className="ml-[10px] border border-copper px-[6px] py-[4px] font-mono text-[10px] not-italic text-copper">
+                                    <i className="ml-[10px] border border-copper px-[6px] py-[4px] font-sans text-[11px] font-medium not-italic text-copper">
                                         favorito
                                     </i>
                                 )}
                             </b>
-                            <small className="mt-[6px] block text-[10px] text-stone-muted md:text-[11px]">
+                            <small className="mt-[6px] block text-[10px] text-stone-muted md:text-[13px]">
                                 {service.detail}
                             </small>
                         </span>
-                        <span className="hidden font-mono text-[11px] text-stone-muted md:inline">
+                        <span className="hidden font-sans text-[12px] font-medium text-stone-muted md:inline">
                             {service.duration}
                         </span>
                         <strong className="font-display text-[20px] font-semibold tracking-[-0.02em] md:text-[27px]">
