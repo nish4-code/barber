@@ -2,8 +2,8 @@ import { Sparkle } from 'lucide-react';
 
 export function ShopFooter({ config }) {
     return (
-        <footer className="relative mx-auto block max-w-[1150px] border-t border-cream/20 px-[18px] pt-[35px] pb-[75px] md:grid md:grid-cols-3 md:gap-[35px] md:px-[35px] md:pt-[47px] md:pb-[25px]">
-            <div className="flex items-center gap-[9px] font-display text-[15px] leading-[0.8] font-bold tracking-[-0.05em] text-cream">
+        <footer className="relative mx-auto block max-w-[1480px] border-t border-cream/20 px-4 pt-[35px] pb-[75px] md:grid md:grid-cols-3 md:gap-[35px] md:px-6 lg:px-8 md:pt-[47px] md:pb-[25px]">
+            <div className="flex items-center gap-[9px] font-display text-[15px] leading-[0.8] font-bold tracking-[-0.02em] text-cream">
                 <Sparkle className="size-[18px] shrink-0 fill-copper text-copper" strokeWidth={1.5} aria-hidden="true" />
                 <span>
                     <span>{config.brandTop}</span>
@@ -13,10 +13,10 @@ export function ShopFooter({ config }) {
             </div>
 
             <div className="mt-[35px] md:mt-0">
-                <span className="block font-mono text-[9px] tracking-[0.18em] text-copper uppercase">
+                <span className="block font-mono text-[11px] tracking-[0.12em] text-copper uppercase">
                     VEN A VERNOS
                 </span>
-                <p className="mt-[15px] text-[11px] leading-[1.7] text-stone-muted">
+                <p className="mt-[15px] text-[12px] leading-[1.7] text-stone-muted">
                     {config.addressLines.map((line, index) => (
                         <span key={line}>
                             {line}
@@ -27,17 +27,17 @@ export function ShopFooter({ config }) {
             </div>
 
             <div className="mt-[35px] md:mt-0">
-                <span className="block font-mono text-[9px] tracking-[0.18em] text-copper uppercase">
+                <span className="block font-mono text-[11px] tracking-[0.12em] text-copper uppercase">
                     SIGUE EL CORTE
                 </span>
-                <p className="mt-[15px] text-[11px] leading-[1.7] text-stone-muted">
+                <p className="mt-[15px] text-[12px] leading-[1.7] text-stone-muted">
                     <span>{config.instagram}</span>
                     <br />
                     <span>{config.email}</span>
                 </p>
             </div>
 
-            <span className="absolute bottom-[25px] left-[18px] font-mono text-[8px] text-stone-faint md:right-[35px] md:left-auto">
+            <span className="absolute bottom-[25px] left-4 font-mono text-[10px] text-stone-faint md:right-[35px] md:left-auto">
                 © {config.brandFull} {config.year}
             </span>
         </footer>

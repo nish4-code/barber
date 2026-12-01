@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { barberConfig } from '../data/barberConfig';
 import { ShopNavbar } from '../components/ShopNavbar';
 import { HeroSection } from '../components/HeroSection';
 import { IntroSection } from '../components/IntroSection';
@@ -12,16 +11,17 @@ import { SpaceSection } from '../components/SpaceSection';
 import { BookingSection } from '../components/BookingSection';
 import { QuoteSection } from '../components/QuoteSection';
 import { ShopFooter } from '../components/ShopFooter';
+import { MobileBookingBar } from '../components/MobileBookingBar';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function BarberLandingPage() {
+export function BarberLandingPage({ config }) {
     const pageRef = useRef(null);
     const cursorRef = useRef(null);
     const lenisRef = useRef(null);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [selectedServiceId, setSelectedServiceId] = useState(barberConfig.services[0].id);
-    const [isBookingConfirmed, setIsBookingConfirmed] = useState(false);
+    const [selectedServiceId, setSelectedServiceId] = useState(config.services[0]?.id ?? null);
+    const [bookingResetKey, setBookingResetKey] = useState(0);
 
     useEffect(() => {
         const lenis = new Lenis({
@@ -167,13 +167,13 @@ export function BarberLandingPage() {
 
     const handleSelectServiceFromList = useCallback((serviceId) => {
         setSelectedServiceId(serviceId);
-        setIsBookingConfirmed(false);
+        setBookingResetKey((previous) => previous + 1);
 
-        const bookingSection = document.querySelector('#reservar');
+        const bookingSection = document.querySelector('.booking-card');
 
         if (bookingSection) {
             if (lenisRef.current) {
-                lenisRef.current.scrollTo(bookingSection, { offset: -40 });
+                lenisRef.current.scrollTo(bookingSection, { offset: -80 });
             } else {
                 bookingSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
@@ -189,33 +189,32 @@ export function BarberLandingPage() {
             />
 
             <ShopNavbar
-                config={barberConfig}
+                config={config}
                 isMenuOpen={isMenuOpen}
                 onToggleMenu={() => setIsMenuOpen((previous) => !previous)}
                 onNavigate={scrollToAnchor}
             />
 
             <main id="inicio">
-                <HeroSection config={barberConfig} onNavigate={scrollToAnchor} />
-                <IntroSection config={barberConfig} />
+                <HeroSection config={config} onNavigate={scrollToAnchor} />
+                <IntroSection config={config} />
                 <ServicesSection
-                    services={barberConfig.services}
+                    services={config.services}
                     onSelectService={handleSelectServiceFromList}
                 />
-                <AmbienceSection config={barberConfig} onNavigate={scrollToAnchor} />
-                <SpaceSection config={barberConfig} />
+                <AmbienceSection config={config} onNavigate={scrollToAnchor} />
+                <SpaceSection config={config} />
                 <BookingSection
-                    config={barberConfig}
+                    key={bookingResetKey}
+                    config={config}
                     selectedServiceId={selectedServiceId}
-                    isConfirmed={isBookingConfirmed}
                     onChooseService={setSelectedServiceId}
-                    onConfirmBooking={() => setIsBookingConfirmed(true)}
-                    onResetBooking={() => setIsBookingConfirmed(false)}
                 />
-                <QuoteSection config={barberConfig} />
+                <QuoteSection config={config} />
             </main>
 
-            <ShopFooter config={barberConfig} />
+            <ShopFooter config={config} />
+            <MobileBookingBar onNavigate={scrollToAnchor} />
         </div>
     );
 }

@@ -4,22 +4,22 @@ export function ServicesSection({ services, onSelectService }) {
     return (
         <section
             id="servicios"
-            className="mx-auto max-w-[1150px] px-[18px] pt-[55px] pb-[100px] md:px-[35px] md:pt-[80px] md:pb-[145px]"
+            className="mx-auto max-w-[1480px] px-4 pt-[55px] pb-[100px] md:px-6 lg:px-8 md:pt-[80px] md:pb-[145px]"
         >
             <div className="mb-[32px] block md:mb-[55px] md:flex md:items-end md:justify-between">
                 <div>
-                    <span className="reveal-heading block font-mono text-[9px] tracking-[0.18em] text-copper uppercase">
+                    <span className="reveal-heading block font-mono text-[11px] tracking-[0.12em] text-copper uppercase">
                         LA CARTA
                     </span>
-                    <h2 className="reveal-heading mt-[23px] font-display text-[clamp(51px,5vw,74px)] leading-[0.86] font-semibold tracking-[-0.09em]">
+                    <h2 className="reveal-heading mt-[23px] font-display text-[clamp(51px,5vw,74px)] leading-[0.98] font-semibold tracking-[-0.02em]">
                         Cortes con
                         <br />
-                        <em className="font-serif font-normal italic tracking-[-0.08em] text-peach">
+                        <em className="font-serif font-normal italic tracking-normal text-peach">
                             carácter.
                         </em>
                     </h2>
                 </div>
-                <p className="mt-[25px] max-w-[180px] text-[11px] leading-[1.6] text-stone-dim md:mt-0">
+                <p className="mt-[25px] max-w-[180px] text-[12px] leading-[1.6] text-stone-dim md:mt-0">
                     Todos los servicios incluyen consulta, lavado y acabado.
                 </p>
             </div>
@@ -36,26 +36,26 @@ export function ServicesSection({ services, onSelectService }) {
                                 : 'bg-transparent px-0 text-cream hover:bg-surface hover:px-[8px] hover:text-peach-soft md:px-[10px] md:hover:px-[22px]'
                         }`}
                     >
-                        <span className="font-mono text-[9px] text-stone-muted md:text-[10px]">
+                        <span className="font-mono text-[11px] text-stone-muted md:text-[11px]">
                             {String(index + 1).padStart(2, '0')}
                         </span>
                         <span className="block">
-                            <b className="flex flex-wrap items-center font-display text-[17px] font-semibold tracking-[-0.06em] md:text-[24px]">
+                            <b className="flex flex-wrap items-center font-display text-[17px] font-semibold tracking-[-0.02em] md:text-[24px]">
                                 <span>{service.name}</span>
                                 {service.featured && (
-                                    <i className="ml-[10px] border border-copper px-[6px] py-[4px] font-mono text-[8px] not-italic text-copper">
+                                    <i className="ml-[10px] border border-copper px-[6px] py-[4px] font-mono text-[10px] not-italic text-copper">
                                         favorito
                                     </i>
                                 )}
                             </b>
-                            <small className="mt-[6px] block text-[8px] text-stone-muted md:text-[10px]">
+                            <small className="mt-[6px] block text-[10px] text-stone-muted md:text-[11px]">
                                 {service.detail}
                             </small>
                         </span>
-                        <span className="hidden font-mono text-[10px] text-stone-muted md:inline">
+                        <span className="hidden font-mono text-[11px] text-stone-muted md:inline">
                             {service.duration}
                         </span>
-                        <strong className="font-display text-[20px] font-semibold tracking-[-0.08em] md:text-[27px]">
+                        <strong className="font-display text-[20px] font-semibold tracking-[-0.02em] md:text-[27px]">
                             {service.price}
                         </strong>
                         <span className="flex justify-end text-copper">

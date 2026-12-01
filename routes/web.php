@@ -1,7 +1,36 @@
 <?php
 
+use App\Http\Controllers\Admin;
+use App\Http\Controllers\Auth\AdminAuthController;
+use App\Http\Controllers\AvailabilityController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\LandingPageController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/', LandingPageController::class)->name('landing');
+
+Route::get('/admin/{any?}', fn () => view('admin'))->where('any', '.*')->name('admin');
+
+Route::prefix('api/v1')->group(function () {
+    Route::get('availability', AvailabilityController::class)->name('availability');
+    Route::post('bookings', [BookingController::class, 'store'])->middleware('throttle:10,1')->name('bookings.store');
+
+    Route::post('admin/login', [AdminAuthController::class, 'login'])->middleware('throttle:10,1')->name('admin.login');
+
+    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::post('logout', [AdminAuthController::class, 'logout'])->name('logout');
+        Route::get('me', [AdminAuthController::class, 'me'])->name('me');
+        Route::get('dashboard', Admin\DashboardController::class)->name('dashboard');
+        Route::get('reports/bookings.csv', [Admin\ReportController::class, 'bookingsCsv'])->name('reports.bookings');
+        Route::get('settings', [Admin\SettingsController::class, 'show'])->name('settings.show');
+        Route::put('settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
+        Route::get('business-hours', [Admin\BusinessHourController::class, 'index'])->name('business-hours.index');
+        Route::put('business-hours', [Admin\BusinessHourController::class, 'update'])->name('business-hours.update');
+        Route::post('uploads', [Admin\UploadController::class, 'store'])->name('uploads.store');
+        Route::apiResource('services', Admin\ServiceController::class)->except('show');
+        Route::apiResource('ambience-points', Admin\AmbiencePointController::class)->except('show');
+        Route::apiResource('nav-links', Admin\NavLinkController::class)->except('show');
+        Route::apiResource('testimonials', Admin\TestimonialController::class)->except('show');
+        Route::apiResource('bookings', Admin\BookingController::class)->only(['index', 'update', 'destroy']);
+    });
 });
