@@ -13,6 +13,7 @@ import {
     MessageCircle,
     MessageSquareText,
     Phone,
+    Plus,
     RotateCcw,
     Scissors,
     Search,
@@ -20,6 +21,7 @@ import {
     X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { NewBookingDialog } from '@/components/admin/NewBookingDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -169,6 +171,7 @@ export function BookingsPage() {
     const [timeDraft, setTimeDraft] = useState('');
     const [notifyEmailDraft, setNotifyEmailDraft] = useState(false);
     const [isSavingDetails, setIsSavingDetails] = useState(false);
+    const [isNewOpen, setIsNewOpen] = useState(false);
 
     useEffect(() => {
         apiGet('/api/v1/admin/services')
@@ -371,12 +374,18 @@ export function BookingsPage() {
                         Administra las citas, confirma horarios y revisa los detalles de cada cliente.
                     </p>
                 </div>
-                <Button variant="outline" size="sm" asChild>
-                    <a href="/api/v1/admin/reports/pdf">
-                        <FileDown className="size-4" />
-                        Descargar PDF
-                    </a>
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button variant="outline" size="sm" asChild>
+                        <a href="/api/v1/admin/reports/pdf">
+                            <FileDown className="size-4" />
+                            Descargar PDF
+                        </a>
+                    </Button>
+                    <Button size="sm" onClick={() => setIsNewOpen(true)}>
+                        <Plus className="size-4" />
+                        Nueva reserva
+                    </Button>
+                </div>
             </div>
 
             <div className="grid gap-3">
@@ -788,6 +797,7 @@ export function BookingsPage() {
                                     <Input
                                         id="reschedule-date"
                                         type="date"
+                                        min={todayDateKey()}
                                         value={dateDraft}
                                         onChange={(event) => setDateDraft(event.target.value)}
                                     />
@@ -886,6 +896,12 @@ export function BookingsPage() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+            <NewBookingDialog
+                open={isNewOpen}
+                onOpenChange={setIsNewOpen}
+                services={services}
+                onCreated={loadBookings}
+            />
         </div>
     );
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\BlockedSlot;
 use App\Models\Booking;
 use App\Models\BusinessHour;
 use App\Models\Service;
@@ -133,5 +134,33 @@ class BookingFlowTest extends TestCase
         $service = Service::factory()->inactive()->create();
 
         $this->postJson('/api/v1/bookings', $this->bookingPayload($service, '10:00'))->assertNotFound();
+    }
+
+    public function test_availability_respects_full_day_and_partial_blocked_slots(): void
+    {
+        $service = Service::factory()->create(['duration_minutes' => 60]);
+
+        BlockedSlot::factory()->create([
+            'date' => $this->openDay->toDateString(),
+            'is_full_day' => false,
+            'starts_at_time' => '10:30:00',
+            'ends_at_time' => '11:30:00',
+            'reason' => 'Almuerzo',
+        ]);
+
+        $this->getJson('/api/v1/availability?service_id='.$service->id.'&date='.$this->openDay->toDateString())
+            ->assertOk()
+            ->assertJsonPath('data.slots', []);
+
+        BlockedSlot::query()->delete();
+        BlockedSlot::factory()->create([
+            'date' => $this->openDay->toDateString(),
+            'is_full_day' => true,
+            'reason' => 'Feriado',
+        ]);
+
+        $this->getJson('/api/v1/availability?service_id='.$service->id.'&date='.$this->openDay->toDateString())
+            ->assertOk()
+            ->assertJsonPath('data.slots', []);
     }
 }

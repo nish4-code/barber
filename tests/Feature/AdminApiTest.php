@@ -328,4 +328,61 @@ class AdminApiTest extends TestCase
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.customer_name', 'Jorge Luna');
     }
+
+    public function test_admin_can_create_manual_booking_and_view_calendar_and_manage_blocked_slots(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $service = Service::factory()->create(['duration_minutes' => 30]);
+        $date = now()->addDays(2)->format('Y-m-d');
+
+        $this->actingAs($admin)
+            ->postJson('/api/v1/admin/bookings', [
+                'service_id' => $service->id,
+                'date' => $date,
+                'time' => '11:00',
+                'customer_name' => 'Walk In Client',
+                'customer_phone' => '999888777',
+                'status' => 'confirmed',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.customer_name', 'Walk In Client');
+
+        $block = $this->actingAs($admin)
+            ->postJson('/api/v1/admin/blocked-slots', [
+                'date' => $date,
+                'is_full_day' => false,
+                'starts_at_time' => '13:00',
+                'ends_at_time' => '14:00',
+                'reason' => 'Almuerzo',
+            ])
+            ->assertCreated();
+
+        $this->actingAs($admin)
+            ->getJson("/api/v1/admin/calendar?from={$date}&to={$date}")
+            ->assertOk()
+            ->assertJsonCount(1, 'data.bookings')
+            ->assertJsonCount(1, 'data.blocked_slots');
+
+        $this->actingAs($admin)
+            ->deleteJson('/api/v1/admin/blocked-slots/'.$block->json('data.id'))
+            ->assertNoContent();
+    }
+
+    public function test_admin_cannot_create_manual_booking_in_the_past(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $service = Service::factory()->create(['duration_minutes' => 30]);
+        $past = now()->subHours(2);
+
+        $this->actingAs($admin)
+            ->postJson('/api/v1/admin/bookings', [
+                'service_id' => $service->id,
+                'date' => $past->format('Y-m-d'),
+                'time' => $past->format('H:i'),
+                'customer_name' => 'Cliente Pasado',
+                'customer_phone' => '999000111',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('time');
+    }
 }

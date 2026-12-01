@@ -139,7 +139,8 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
     const phoneHref = `tel:${config.phone.replace(/[^+0-9]/g, '')}`;
     const selectedService = config.services.find((service) => service.id === selectedServiceId) ?? config.services[0];
     const stepIndex = Math.max(0, steps.findIndex((item) => item.id === step));
-    const isOpenDay = (day) => config.openDays.includes(day.dayOfWeek);
+    const isOpenDay = (day) =>
+        config.openDays.includes(day.dayOfWeek) && !(config.blockedDates ?? []).includes(day.key);
 
     const groupedSlots = useMemo(
         () => [

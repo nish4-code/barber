@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AmbiencePoint;
+use App\Models\BlockedSlot;
 use App\Models\BusinessHour;
 use App\Models\NavLink;
 use App\Models\Service;
@@ -41,6 +42,15 @@ class LandingPageContent
                 ->orderBy('day_of_week')
                 ->pluck('day_of_week')
                 ->map(fn ($day) => (int) $day)
+                ->values()
+                ->all(),
+            'blockedDates' => BlockedSlot::query()
+                ->where('is_full_day', true)
+                ->whereDate('date', '>=', today())
+                ->whereDate('date', '<=', today()->addDays(35))
+                ->get()
+                ->map(fn (BlockedSlot $slot) => $slot->date->toDateString())
+                ->unique()
                 ->values()
                 ->all(),
             'metaTitle' => $settings->meta_title,

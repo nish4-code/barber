@@ -1,17 +1,34 @@
-import { useEffect, useState } from 'react';
-import { CalendarCheck2, CalendarOff, Clock, Copy, LoaderCircle, Save } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Ban, CalendarCheck2, CalendarOff, Clock, Copy, LoaderCircle, Plus, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import { apiGet, apiPut } from '@/lib/api';
+import { FormField } from '@/components/admin/FormField';
+import { apiDelete, apiGet, apiPost, apiPut } from '@/lib/api';
 import { weekdayNames } from '@/lib/format';
 
 const displayOrder = [1, 2, 3, 4, 5, 6, 0];
 const shortLabels = ['DO', 'LU', 'MA', 'MI', 'JU', 'VI', 'SÁ'];
+
+const todayKey = () => {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+
+    return `${now.getFullYear()}-${month}-${day}`;
+};
 
 const durationMinutes = (opensAt, closesAt) => {
     if (!opensAt || !closesAt) {
@@ -36,15 +53,40 @@ const formatDurationLabel = (minutes) => {
     return rest > 0 ? `${hours} h ${rest} min` : `${hours} h de atención`;
 };
 
+const formatBlockDate = (dateKey) =>
+    new Date(`${dateKey}T00:00:00`).toLocaleDateString('es-PE', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    });
+
 export function HoursPage() {
     const [hours, setHours] = useState(null);
+    const [blockedSlots, setBlockedSlots] = useState(null);
     const [isSaving, setIsSaving] = useState(false);
+    const [isBlockDialogOpen, setIsBlockDialogOpen] = useState(false);
+    const [isSavingBlock, setIsSavingBlock] = useState(false);
+    const [blockForm, setBlockForm] = useState({
+        date: todayKey(),
+        is_full_day: true,
+        starts_at_time: '13:00',
+        ends_at_time: '14:00',
+        reason: '',
+    });
+
+    const loadBlockedSlots = useCallback(() => {
+        return apiGet('/api/v1/admin/blocked-slots')
+            .then((payload) => setBlockedSlots(payload.data))
+            .catch((error) => toast.error(error.message));
+    }, []);
 
     useEffect(() => {
         apiGet('/api/v1/admin/business-hours')
             .then((payload) => setHours(payload.data))
             .catch((error) => toast.error(error.message));
-    }, []);
+        loadBlockedSlots();
+    }, [loadBlockedSlots]);
 
     const updateDay = (dayOfWeek, changes) =>
         setHours((previous) =>
@@ -83,6 +125,45 @@ export function HoursPage() {
         }
     };
 
+    const saveBlockedSlot = async (event) => {
+        event.preventDefault();
+        setIsSavingBlock(true);
+
+        try {
+            await apiPost('/api/v1/admin/blocked-slots', {
+                date: blockForm.date,
+                is_full_day: blockForm.is_full_day,
+                starts_at_time: blockForm.is_full_day ? null : blockForm.starts_at_time,
+                ends_at_time: blockForm.is_full_day ? null : blockForm.ends_at_time,
+                reason: blockForm.reason,
+            });
+            toast.success('Bloqueo registrado.');
+            setIsBlockDialogOpen(false);
+            setBlockForm({
+                date: todayKey(),
+                is_full_day: true,
+                starts_at_time: '13:00',
+                ends_at_time: '14:00',
+                reason: '',
+            });
+            await loadBlockedSlots();
+        } catch (error) {
+            toast.error(error.message);
+        } finally {
+            setIsSavingBlock(false);
+        }
+    };
+
+    const removeBlockedSlot = async (slotId) => {
+        try {
+            await apiDelete(`/api/v1/admin/blocked-slots/${slotId}`);
+            toast.success('Bloqueo eliminado.');
+            await loadBlockedSlots();
+        } catch (error) {
+            toast.error(error.message);
+        }
+    };
+
     const openDays = hours ? hours.filter((hour) => !hour.is_closed) : [];
     const closedCount = hours ? hours.length - openDays.length : 0;
     const totalWeeklyHours = Math.round(
@@ -95,7 +176,7 @@ export function HoursPage() {
                 <div className="grid gap-1">
                     <h2 className="text-xl font-semibold tracking-tight">Horarios de atención</h2>
                     <p className="text-muted-foreground text-sm">
-                        Define los días y franjas disponibles para reservar en la landing.
+                        Define los días, franjas disponibles y feriados o descansos bloqueados.
                     </p>
                 </div>
                 <Button onClick={saveHours} disabled={isSaving || hours === null}>
@@ -182,29 +263,25 @@ export function HoursPage() {
                                 <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
                                     {!hour.is_closed ? (
                                         <div className="flex items-center gap-2">
-                                            <div className="relative">
-                                                <Input
-                                                    type="time"
-                                                    aria-label={`Apertura ${weekdayNames[dayOfWeek]}`}
-                                                    className="h-9 w-[124px] tabular-nums"
-                                                    value={hour.opens_at ?? ''}
-                                                    onChange={(event) =>
-                                                        updateDay(dayOfWeek, { opens_at: event.target.value })
-                                                    }
-                                                />
-                                            </div>
+                                            <Input
+                                                type="time"
+                                                aria-label={`Apertura ${weekdayNames[dayOfWeek]}`}
+                                                className="h-9 w-[124px] tabular-nums"
+                                                value={hour.opens_at ?? ''}
+                                                onChange={(event) =>
+                                                    updateDay(dayOfWeek, { opens_at: event.target.value })
+                                                }
+                                            />
                                             <span className="text-muted-foreground text-xs font-medium">a</span>
-                                            <div className="relative">
-                                                <Input
-                                                    type="time"
-                                                    aria-label={`Cierre ${weekdayNames[dayOfWeek]}`}
-                                                    className="h-9 w-[124px] tabular-nums"
-                                                    value={hour.closes_at ?? ''}
-                                                    onChange={(event) =>
-                                                        updateDay(dayOfWeek, { closes_at: event.target.value })
-                                                    }
-                                                />
-                                            </div>
+                                            <Input
+                                                type="time"
+                                                aria-label={`Cierre ${weekdayNames[dayOfWeek]}`}
+                                                className="h-9 w-[124px] tabular-nums"
+                                                value={hour.closes_at ?? ''}
+                                                onChange={(event) =>
+                                                    updateDay(dayOfWeek, { closes_at: event.target.value })
+                                                }
+                                            />
                                             <Button
                                                 type="button"
                                                 variant="ghost"
@@ -247,6 +324,153 @@ export function HoursPage() {
                         );
                     })}
             </div>
+
+            <Card>
+                <CardHeader className="flex flex-row items-start justify-between gap-4">
+                    <div className="grid gap-1">
+                        <CardTitle className="flex items-center gap-2 text-base">
+                            <Ban className="text-primary size-4" />
+                            Feriados y descansos bloqueados
+                        </CardTitle>
+                        <CardDescription>
+                            Bloquea días completos (feriados, vacaciones) o franjas puntuales (almuerzos, mantenimiento).
+                        </CardDescription>
+                    </div>
+                    <Button variant="outline" size="sm" onClick={() => setIsBlockDialogOpen(true)}>
+                        <Plus className="size-4" />
+                        Agregar bloqueo
+                    </Button>
+                </CardHeader>
+                <CardContent className="grid gap-2.5">
+                    {blockedSlots === null && <Skeleton className="h-14 w-full rounded-lg" />}
+                    {blockedSlots !== null && blockedSlots.length === 0 && (
+                        <p className="text-muted-foreground py-4 text-center text-sm">
+                            No hay feriados ni bloqueos programados.
+                        </p>
+                    )}
+                    {blockedSlots !== null &&
+                        blockedSlots.map((slot) => (
+                            <div
+                                key={slot.id}
+                                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <span className="bg-destructive/15 text-destructive flex size-8 shrink-0 items-center justify-center rounded-md">
+                                        <Ban className="size-4" />
+                                    </span>
+                                    <div className="grid gap-0.5">
+                                        <span className="text-sm font-medium">{slot.reason}</span>
+                                        <span className="text-muted-foreground text-xs capitalize">
+                                            {formatBlockDate(slot.date)} ·{' '}
+                                            {slot.is_full_day
+                                                ? 'Todo el día'
+                                                : `${slot.starts_at_time} – ${slot.ends_at_time}`}
+                                        </span>
+                                    </div>
+                                </div>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="text-muted-foreground hover:text-destructive size-8"
+                                    aria-label="Eliminar bloqueo"
+                                    onClick={() => removeBlockedSlot(slot.id)}
+                                >
+                                    <Trash2 className="size-4" />
+                                </Button>
+                            </div>
+                        ))}
+                </CardContent>
+            </Card>
+
+            <Dialog open={isBlockDialogOpen} onOpenChange={setIsBlockDialogOpen}>
+                <DialogContent className="sm:max-w-md">
+                    <form onSubmit={saveBlockedSlot} className="grid gap-4">
+                        <DialogHeader>
+                            <DialogTitle>Nuevo bloqueo de horario</DialogTitle>
+                            <DialogDescription>
+                                Los clientes no podrán reservar en la fecha o franja que bloquees.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <FormField id="block-reason" label="Motivo">
+                            <Input
+                                id="block-reason"
+                                type="text"
+                                required
+                                placeholder="Ej. Feriado nacional, Almuerzo, Mantenimiento"
+                                value={blockForm.reason}
+                                onChange={(event) =>
+                                    setBlockForm((previous) => ({ ...previous, reason: event.target.value }))
+                                }
+                            />
+                        </FormField>
+                        <FormField id="block-date" label="Fecha">
+                            <Input
+                                id="block-date"
+                                type="date"
+                                required
+                                value={blockForm.date}
+                                onChange={(event) =>
+                                    setBlockForm((previous) => ({ ...previous, date: event.target.value }))
+                                }
+                            />
+                        </FormField>
+                        <div className="flex items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5">
+                            <label htmlFor="block-full-day" className="cursor-pointer text-sm font-medium">
+                                Bloquear todo el día
+                            </label>
+                            <Switch
+                                id="block-full-day"
+                                checked={blockForm.is_full_day}
+                                onCheckedChange={(checked) =>
+                                    setBlockForm((previous) => ({ ...previous, is_full_day: checked }))
+                                }
+                            />
+                        </div>
+                        {!blockForm.is_full_day && (
+                            <div className="grid grid-cols-2 gap-3">
+                                <FormField id="block-start" label="Desde">
+                                    <Input
+                                        id="block-start"
+                                        type="time"
+                                        required
+                                        value={blockForm.starts_at_time}
+                                        onChange={(event) =>
+                                            setBlockForm((previous) => ({
+                                                ...previous,
+                                                starts_at_time: event.target.value,
+                                            }))
+                                        }
+                                    />
+                                </FormField>
+                                <FormField id="block-end" label="Hasta">
+                                    <Input
+                                        id="block-end"
+                                        type="time"
+                                        required
+                                        value={blockForm.ends_at_time}
+                                        onChange={(event) =>
+                                            setBlockForm((previous) => ({
+                                                ...previous,
+                                                ends_at_time: event.target.value,
+                                            }))
+                                        }
+                                    />
+                                </FormField>
+                            </div>
+                        )}
+                        <DialogFooter>
+                            <Button type="button" variant="outline" onClick={() => setIsBlockDialogOpen(false)}>
+                                Cancelar
+                            </Button>
+                            <Button type="submit" disabled={isSavingBlock}>
+                                {isSavingBlock && <LoaderCircle className="animate-spin" />}
+                                Guardar bloqueo
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

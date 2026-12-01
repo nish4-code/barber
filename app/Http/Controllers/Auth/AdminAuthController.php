@@ -50,6 +50,11 @@ class AdminAuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'phone' => $user->phone,
+                'role_title' => $user->role_title,
+                'bio' => $user->bio,
+                'avatar_path' => $user->avatar_path,
+                'created_at' => $user->created_at?->toIso8601String(),
             ],
         ]);
     }

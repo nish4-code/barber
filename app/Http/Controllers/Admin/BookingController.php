@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreAdminBooking;
 use App\Http\Requests\Admin\UpdateBooking;
 use App\Http\Resources\BookingResource;
 use App\Mail\BookingRescheduledMail;
 use App\Models\Booking;
+use App\Models\Service;
 use App\Models\ShopSetting;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -71,6 +73,45 @@ class BookingController extends Controller
         return BookingResource::collection($bookings);
     }
 
+    public function store(StoreAdminBooking $request): BookingResource
+    {
+        $validated = $request->validated();
+        $service = Service::query()->findOrFail($validated['service_id']);
+        $startsAt = CarbonImmutable::parse($validated['date'].' '.$validated['time']);
+
+        if ($startsAt->lessThan(CarbonImmutable::now())) {
+            throw ValidationException::withMessages([
+                'time' => 'No puedes crear una cita en una fecha u hora que ya pasó.',
+            ]);
+        }
+
+        $endsAt = $startsAt->addMinutes($service->duration_minutes);
+
+        $hasConflict = Booking::query()
+            ->blockingSlots()
+            ->overlapping($startsAt, $endsAt)
+            ->exists();
+
+        if ($hasConflict) {
+            throw ValidationException::withMessages([
+                'time' => 'Ese horario ya está ocupado por otra reserva.',
+            ]);
+        }
+
+        $booking = Booking::query()->create([
+            'service_id' => $service->id,
+            'customer_name' => $validated['customer_name'],
+            'customer_phone' => $validated['customer_phone'],
+            'customer_email' => $validated['customer_email'] ?? null,
+            'starts_at' => $startsAt,
+            'ends_at' => $endsAt,
+            'status' => $validated['status'] ?? BookingStatus::Confirmed->value,
+            'notes' => $validated['notes'] ?? null,
+        ]);
+
+        return new BookingResource($booking->load('service'));
+    }
+
     public function update(UpdateBooking $request, Booking $booking): BookingResource
     {
         $validated = $request->validated();
@@ -85,6 +126,14 @@ class BookingController extends Controller
 
         if (! empty($validated['date']) && ! empty($validated['time'])) {
             $newStartsAt = CarbonImmutable::parse($validated['date'].' '.$validated['time']);
+            $wasRescheduled = ! $newStartsAt->equalTo($booking->starts_at);
+
+            if ($wasRescheduled && $newStartsAt->lessThan(CarbonImmutable::now())) {
+                throw ValidationException::withMessages([
+                    'time' => 'No puedes reprogramar una cita a una fecha u hora que ya pasó.',
+                ]);
+            }
+
             $newEndsAt = $newStartsAt->addMinutes($booking->service->duration_minutes);
 
             $hasConflict = Booking::query()
@@ -99,7 +148,6 @@ class BookingController extends Controller
                 ]);
             }
 
-            $wasRescheduled = ! $newStartsAt->equalTo($booking->starts_at);
             $attributes['starts_at'] = $newStartsAt;
             $attributes['ends_at'] = $newEndsAt;
         }

@@ -22,7 +22,10 @@ Route::prefix('api/v1')->group(function () {
         Route::get('me', [AdminAuthController::class, 'me'])->name('me');
         Route::put('profile', [Admin\ProfileController::class, 'update'])->name('profile.update');
         Route::put('profile/password', [Admin\ProfileController::class, 'updatePassword'])->name('profile.password');
+        Route::get('profile/sessions', [Admin\ProfileController::class, 'sessions'])->name('profile.sessions');
+        Route::delete('profile/sessions', [Admin\ProfileController::class, 'revokeOtherSessions'])->name('profile.sessions.revoke');
         Route::get('dashboard', Admin\DashboardController::class)->name('dashboard');
+        Route::get('calendar', Admin\CalendarController::class)->name('calendar');
         Route::get('search', Admin\SearchController::class)->name('search');
         Route::get('notifications', Admin\NotificationController::class)->name('notifications');
         Route::get('reports/summary', [Admin\ReportController::class, 'summary'])->name('reports.summary');
@@ -32,11 +35,12 @@ Route::prefix('api/v1')->group(function () {
         Route::put('settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
         Route::get('business-hours', [Admin\BusinessHourController::class, 'index'])->name('business-hours.index');
         Route::put('business-hours', [Admin\BusinessHourController::class, 'update'])->name('business-hours.update');
+        Route::apiResource('blocked-slots', Admin\BlockedSlotController::class)->only(['index', 'store', 'destroy']);
         Route::post('uploads', [Admin\UploadController::class, 'store'])->name('uploads.store');
         Route::apiResource('services', Admin\ServiceController::class)->except('show');
         Route::apiResource('ambience-points', Admin\AmbiencePointController::class)->except('show');
         Route::apiResource('nav-links', Admin\NavLinkController::class)->except('show');
         Route::apiResource('testimonials', Admin\TestimonialController::class)->except('show');
-        Route::apiResource('bookings', Admin\BookingController::class)->only(['index', 'update', 'destroy']);
+        Route::apiResource('bookings', Admin\BookingController::class)->only(['index', 'store', 'update', 'destroy']);
     });
 });
