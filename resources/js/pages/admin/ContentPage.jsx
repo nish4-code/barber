@@ -76,20 +76,20 @@ const imageFields = [
 const ambienceFields = [
     { name: 'title', label: 'Título', type: 'text' },
     { name: 'subtitle', label: 'Subtítulo', type: 'text' },
-    { name: 'sort_order', label: 'Orden', type: 'number' },
+    { name: 'sort_order', label: 'Posición en la web', type: 'number', hint: 'Número menor aparece primero (ej. 1, 2, 3).' },
 ];
 
 const navLinkFields = [
     { name: 'label', label: 'Texto', type: 'text' },
     { name: 'href', label: 'Destino (ancla o URL)', type: 'text' },
-    { name: 'sort_order', label: 'Orden', type: 'number' },
+    { name: 'sort_order', label: 'Posición en la web', type: 'number', hint: 'Número menor aparece primero (ej. 1, 2, 3).' },
     { name: 'is_active', label: 'Visible', type: 'switch' },
 ];
 
 const testimonialFields = [
     { name: 'quote', label: 'Cita', type: 'textarea' },
     { name: 'author_label', label: 'Autor', type: 'text' },
-    { name: 'sort_order', label: 'Orden', type: 'number' },
+    { name: 'sort_order', label: 'Posición en la web', type: 'number', hint: 'Número menor aparece primero (ej. 1, 2, 3).' },
     { name: 'is_active', label: 'Visible', type: 'switch' },
 ];
 
@@ -97,7 +97,7 @@ const portfolioFields = [
     { name: 'title', label: 'Título del trabajo', type: 'text' },
     { name: 'category', label: 'Categoría', type: 'text' },
     { name: 'image_path', label: 'Fotografía', type: 'image', fullWidth: true },
-    { name: 'sort_order', label: 'Orden', type: 'number' },
+    { name: 'sort_order', label: 'Posición en la web', type: 'number', hint: 'Número menor aparece primero (ej. 1, 2, 3).' },
     { name: 'is_active', label: 'Visible', type: 'switch' },
 ];
 

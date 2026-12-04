@@ -143,6 +143,7 @@ export function ProfilePage({ user, theme, onSetTheme, onUserUpdated }) {
     });
     const [isSavingProfile, setIsSavingProfile] = useState(false);
     const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+    const [avatarFailed, setAvatarFailed] = useState(false);
     const [sessions, setSessions] = useState([]);
     const [isRevokingSessions, setIsRevokingSessions] = useState(false);
 
@@ -266,16 +267,21 @@ export function ProfilePage({ user, theme, onSetTheme, onUserUpdated }) {
     const passwordStrength = evaluatePasswordStrength(passwords.password);
     const hasOtherSessions = sessions.some((session) => !session.is_current);
 
+    useEffect(() => {
+        setAvatarFailed(false);
+    }, [profile.avatar_path]);
+
     return (
         <div className="grid gap-6">
             <Card>
                 <CardContent className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                         <div className="relative w-fit">
-                            {profile.avatar_path ? (
+                            {profile.avatar_path && !avatarFailed ? (
                                 <img
                                     src={profile.avatar_path}
                                     alt={profile.name}
+                                    onError={() => setAvatarFailed(true)}
                                     className="size-20 rounded-full border object-cover"
                                 />
                             ) : (

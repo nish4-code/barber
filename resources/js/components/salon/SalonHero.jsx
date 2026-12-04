@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUpRight } from 'lucide-react';
 
 export function SalonHero({ config, onNavigate }) {
     return (
-        <section className="salon-hero salon-atmosphere relative overflow-hidden pt-32 pb-14 md:min-h-screen md:pt-40 md:pb-20">
+        <section className="salon-hero salon-atmosphere relative overflow-hidden pt-28 pb-12 md:min-h-screen md:pt-40 md:pb-20">
             <div className="pointer-events-none absolute -top-24 right-[-10%] size-[420px] rounded-full bg-blush/60 blur-3xl" aria-hidden="true" />
             <div className="pointer-events-none absolute bottom-[8%] left-[-12%] size-[360px] rounded-full bg-sage/15 blur-3xl" aria-hidden="true" />
 
@@ -13,14 +13,14 @@ export function SalonHero({ config, onNavigate }) {
                         {config.category}
                     </span>
 
-                    <h1 className="salon-hero-title mt-8 font-display text-[clamp(58px,9vw,118px)] leading-[0.86] font-medium tracking-[-0.02em] text-cream">
+                    <h1 className="salon-hero-title mt-8 font-display text-[clamp(44px,9vw,118px)] leading-[0.88] font-medium tracking-[-0.02em] text-cream">
                         Belleza que
                         <br />
                         <em className="font-serif italic text-peach">se siente.</em>
                     </h1>
 
                     <p className="mt-8 max-w-[420px] font-sans text-[17px] leading-[1.75] text-paper md:text-[18px]">
-                        Cabello, piel y rituales. Un espacio para volver a ti, sin prisa y con el detalle que mereces.
+                        Cabello, piel y bienestar. Un espacio para volver a ti, sin prisa y con el detalle que mereces.
                     </p>
 
                     <div className="salon-hero-actions mt-10 flex flex-wrap items-center gap-4">
@@ -59,7 +59,7 @@ export function SalonHero({ config, onNavigate }) {
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[rgba(47,35,39,0.55)] via-transparent to-transparent" />
                         <div className="absolute inset-x-5 bottom-5 rounded-3xl border border-white/20 bg-white/15 p-4 text-on-image backdrop-blur-md">
-                            <span className="font-sans text-[10px] font-medium tracking-[0.24em] uppercase opacity-80">Ritual de firma</span>
+                            <span className="font-sans text-[10px] font-medium tracking-[0.24em] uppercase opacity-80">Estilo de firma</span>
                             <p className="mt-1 font-display text-[24px] leading-tight font-medium">
                                 Tu mejor versión, sin esfuerzo.
                             </p>

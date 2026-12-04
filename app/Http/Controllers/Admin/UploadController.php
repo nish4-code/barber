@@ -13,7 +13,7 @@ class UploadController extends Controller
         $storedPath = $request->file('image')->store('landing', 'public');
 
         return response()->json([
-            'data' => ['path' => '/storage/'.$storedPath],
+            'data' => ['path' => '/media/'.$storedPath],
         ], 201);
     }
 }

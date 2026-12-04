@@ -87,6 +87,19 @@ export function NewBookingDialog({
 
     const handleSubmit = async (event) => {
         event.preventDefault();
+
+        const today = todayKey();
+
+        if (!form.date || form.date < today) {
+            toast.error('No puedes registrar una cita en una fecha pasada.');
+            return;
+        }
+
+        if (form.date === today && form.time < currentTimeHHMM()) {
+            toast.error('No puedes registrar una cita en una hora que ya pasó.');
+            return;
+        }
+
         setIsSaving(true);
 
         try {
@@ -112,7 +125,7 @@ export function NewBookingDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-2xl">
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
                 <form onSubmit={handleSubmit} className="grid gap-5">
                     <DialogHeader>
                         <DialogTitle>Nueva reserva manual</DialogTitle>

@@ -133,12 +133,12 @@ export function CollectionEditor({ title, description, endpoint, itemLabel, fiel
 
     return (
         <Card>
-            <CardHeader className="flex flex-row items-start justify-between gap-4">
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div className="grid gap-1.5">
                     <CardTitle>{title}</CardTitle>
                     {description && <CardDescription>{description}</CardDescription>}
                 </div>
-                <Button onClick={openCreateDialog}>
+                <Button onClick={openCreateDialog} className="w-full sm:w-auto">
                     <Plus />
                     Nuevo
                 </Button>
@@ -151,7 +151,8 @@ export function CollectionEditor({ title, description, endpoint, itemLabel, fiel
                         <Skeleton className="h-10 w-full" />
                     </div>
                 ) : (
-                    <Table>
+                    <div className="overflow-x-auto">
+                        <Table>
                         <TableHeader>
                             <TableRow>
                                 {columns.map((column) => (
@@ -196,7 +197,8 @@ export function CollectionEditor({ title, description, endpoint, itemLabel, fiel
                                 </TableRow>
                             ))}
                         </TableBody>
-                    </Table>
+                        </Table>
+                    </div>
                 )}
             </CardContent>
 
@@ -239,6 +241,7 @@ export function CollectionEditor({ title, description, endpoint, itemLabel, fiel
                                         key={field.name}
                                         id={`field-${field.name}`}
                                         label={field.label}
+                                        hint={field.hint}
                                         className={spanClass}
                                     >
                                         <FieldControl
