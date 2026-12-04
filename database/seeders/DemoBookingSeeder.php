@@ -19,10 +19,10 @@ class DemoBookingSeeder extends Seeder
         }
 
         $customers = collect([
-            ['Marco Ruiz', '+34 611 200 301'], ['Andrés Gil', '+34 622 311 402'], ['Luis Navarro', '+34 633 422 503'],
-            ['Daniel Ortega', '+34 644 533 604'], ['Pablo Serrano', '+34 655 644 705'], ['Javier Molina', '+34 666 755 806'],
-            ['Sergio Castro', '+34 677 866 907'], ['Álvaro Prieto', '+34 688 977 108'], ['Hugo Vidal', '+34 699 088 209'],
-            ['Iván Romero', '+34 610 199 310'], ['Mario Delgado', '+34 621 210 411'], ['Raúl Ibáñez', '+34 632 321 512'],
+            ['Marco Ruiz', '+51 981 200 301'], ['Andrés Gil', '+51 982 311 402'], ['Luis Navarro', '+51 983 422 503'],
+            ['Daniel Ortega', '+51 984 533 604'], ['Pablo Serrano', '+51 985 644 705'], ['Javier Molina', '+51 986 755 806'],
+            ['Sergio Castro', '+51 987 866 907'], ['Álvaro Prieto', '+51 988 977 108'], ['Hugo Vidal', '+51 989 088 209'],
+            ['Iván Romero', '+51 990 199 310'], ['Mario Delgado', '+51 991 210 411'], ['Raúl Ibáñez', '+51 992 321 512'],
         ]);
 
         $weights = [10, 11, 12, 13, 16, 17, 18, 19];
