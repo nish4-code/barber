@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             AmbiencePointSeeder::class,
             NavLinkSeeder::class,
             TestimonialSeeder::class,
+            PortfolioItemSeeder::class,
             BusinessHourSeeder::class,
         ]);
     }

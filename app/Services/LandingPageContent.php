@@ -6,6 +6,7 @@ use App\Models\AmbiencePoint;
 use App\Models\BlockedSlot;
 use App\Models\BusinessHour;
 use App\Models\NavLink;
+use App\Models\PortfolioItem;
 use App\Models\Service;
 use App\Models\ShopSetting;
 use App\Models\Testimonial;
@@ -81,6 +82,15 @@ class LandingPageContent
                 ->all(),
             'ambiencePoints' => AmbiencePoint::query()->ordered()->get()
                 ->map(fn (AmbiencePoint $point) => ['title' => $point->title, 'subtitle' => $point->subtitle])
+                ->values()
+                ->all(),
+            'portfolio' => PortfolioItem::query()->active()->ordered()->get()
+                ->map(fn (PortfolioItem $item) => [
+                    'id' => $item->id,
+                    'title' => $item->title,
+                    'category' => $item->category,
+                    'image' => $item->image_path,
+                ])
                 ->values()
                 ->all(),
             'services' => Service::query()->active()->ordered()->get()

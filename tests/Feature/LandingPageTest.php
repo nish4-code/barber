@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\AmbiencePoint;
 use App\Models\NavLink;
+use App\Models\PortfolioItem;
 use App\Models\Service;
 use App\Models\ShopSetting;
 use App\Models\Testimonial;
@@ -103,5 +104,17 @@ class LandingPageTest extends TestCase
 
         $this->assertSame('S/ 32', $content['services'][0]['price']);
         $this->assertSame('50 MIN', $content['services'][0]['duration']);
+    }
+
+    public function test_landing_includes_active_portfolio_items(): void
+    {
+        ShopSetting::factory()->create();
+        PortfolioItem::factory()->create(['title' => 'Balayage miel', 'category' => 'Color', 'is_active' => true]);
+        PortfolioItem::factory()->create(['title' => 'Trabajo oculto', 'category' => 'Otro', 'is_active' => false]);
+
+        $content = app(LandingPageContent::class)->build();
+
+        $this->assertCount(1, $content['portfolio']);
+        $this->assertSame('Balayage miel', $content['portfolio'][0]['title']);
     }
 }
