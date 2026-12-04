@@ -207,6 +207,7 @@ export function BarberLandingPage({ config }) {
                 <BookingSection
                     key={bookingResetKey}
                     config={config}
+                    design="barber"
                     selectedServiceId={selectedServiceId}
                     onChooseService={setSelectedServiceId}
                 />

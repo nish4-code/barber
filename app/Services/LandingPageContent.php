@@ -12,15 +12,30 @@ use App\Models\Testimonial;
 
 class LandingPageContent
 {
+    private const DEFAULT_IMAGES = [
+        'barber' => [
+            'hero' => '/images/hero-barber.jpg',
+            'ambience' => '/images/ambience-detail.jpg',
+            'space' => '/images/space-interior.jpg',
+        ],
+        'salon' => [
+            'hero' => '/images/salon-hero.jpg',
+            'ambience' => '/images/salon-ambience.jpg',
+            'space' => '/images/salon-space.jpg',
+        ],
+    ];
+
     public function build(): array
     {
         $settings = ShopSetting::current();
         $testimonial = Testimonial::query()->active()->ordered()->first();
+        $design = $settings->design ?: 'barber';
 
         return [
             'brandTop' => $settings->brand_top,
             'brandBottom' => $settings->brand_bottom,
             'brandFull' => $settings->brand_full,
+            'design' => $design,
             'category' => $settings->category,
             'city' => $settings->city,
             'since' => $settings->since_label,
@@ -56,9 +71,9 @@ class LandingPageContent
             'metaTitle' => $settings->meta_title,
             'metaDescription' => $settings->meta_description,
             'images' => [
-                'hero' => $settings->hero_image_path,
-                'ambience' => $settings->ambience_image_path,
-                'space' => $settings->space_image_path,
+                'hero' => $this->resolveImage($settings->hero_image_path, 'hero', $design),
+                'ambience' => $this->resolveImage($settings->ambience_image_path, 'ambience', $design),
+                'space' => $this->resolveImage($settings->space_image_path, 'space', $design),
             ],
             'navLinks' => NavLink::query()->active()->ordered()->get()
                 ->map(fn (NavLink $link) => ['href' => $link->href, 'label' => $link->label])
@@ -93,5 +108,17 @@ class LandingPageContent
         }
 
         return $service->currency_symbol.' '.$amount;
+    }
+
+    private function resolveImage(?string $storedPath, string $slot, string $design): string
+    {
+        $targetDefaults = self::DEFAULT_IMAGES[$design] ?? self::DEFAULT_IMAGES['barber'];
+        $knownDefaults = array_column(self::DEFAULT_IMAGES, $slot);
+
+        if ($storedPath === null || $storedPath === '' || in_array($storedPath, $knownDefaults, true)) {
+            return $targetDefaults[$slot];
+        }
+
+        return $storedPath;
     }
 }

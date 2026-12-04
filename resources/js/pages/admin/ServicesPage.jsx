@@ -7,6 +7,10 @@ const iconOptions = [
     { value: 'contrast', label: 'Degradado' },
     { value: 'circle-dashed', label: 'Barba' },
     { value: 'sparkle', label: 'Destacado' },
+    { value: 'flower', label: 'Flor' },
+    { value: 'heart', label: 'Corazón' },
+    { value: 'droplets', label: 'Gotas' },
+    { value: 'brush', label: 'Brocha' },
 ];
 
 const currencyOptions = [

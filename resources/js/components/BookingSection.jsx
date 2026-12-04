@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { ServiceIcon } from './ServiceIcon';
 import { apiGet, apiPost } from '../lib/api';
+import { resolveDesignContent } from '../lib/designContent';
 
 const DAYS_AHEAD = 28;
 const VISIBLE_DAYS = 7;
@@ -54,15 +55,6 @@ const formatLongDate = (dateKey) =>
         month: 'long',
     });
 
-const primaryButtonClass =
-    'inline-flex cursor-pointer items-center justify-center gap-3 border-0 bg-copper px-6 py-4 text-[13px] font-bold text-[#241512] transition-all duration-300 hover:-translate-y-0.5 hover:bg-copper-hover disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-cream/10 disabled:text-stone-muted';
-
-const ghostButtonClass =
-    'inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent px-1 py-2 font-sans text-[12px] font-medium tracking-[0.06em] text-stone-muted uppercase transition-colors duration-200 hover:text-cream';
-
-const inputClass =
-    'w-full border border-cream/20 bg-ink/40 px-4 py-3.5 text-[13px] text-cream outline-none transition-colors duration-200 placeholder:text-stone-muted focus:border-copper';
-
 function Stepper({ currentIndex, onGoTo }) {
     return (
         <ol className="flex items-center gap-2 md:gap-3">
@@ -81,7 +73,7 @@ function Stepper({ currentIndex, onGoTo }) {
                             <span
                                 className={`flex size-7 shrink-0 items-center justify-center rounded-full border font-sans text-[12px] font-medium transition-colors duration-300 ${
                                     isDone
-                                        ? 'border-copper bg-copper text-[#241512]'
+                                        ? 'border-copper bg-copper text-on-accent'
                                         : isCurrent
                                           ? 'border-copper text-copper'
                                           : 'border-cream/20 text-stone-muted'
@@ -121,7 +113,15 @@ function SummaryRow({ icon: Icon, label, value, isPlaceholder }) {
     );
 }
 
-export function BookingSection({ config, selectedServiceId, onChooseService }) {
+export function BookingSection({ config, design = 'barber', selectedServiceId, onChooseService }) {
+    const copy = resolveDesignContent(design);
+    const isSalon = design === 'salon';
+    const cardShape = isSalon ? 'rounded-[30px]' : '';
+    const optionShape = isSalon ? 'rounded-2xl' : '';
+    const controlShape = isSalon ? 'rounded-xl' : '';
+    const primaryButtonClass = `inline-flex cursor-pointer items-center justify-center gap-3 border-0 bg-copper px-6 py-4 text-[13px] font-bold text-on-accent transition-all duration-300 hover:-translate-y-0.5 hover:bg-copper-hover disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-cream/10 disabled:text-stone-muted ${isSalon ? 'rounded-full px-7' : ''}`;
+    const ghostButtonClass = `inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent px-1 py-2 font-sans text-[12px] font-medium tracking-[0.06em] text-stone-muted uppercase transition-colors duration-200 hover:text-cream ${isSalon ? 'rounded-full px-4' : ''}`;
+    const inputClass = `w-full border border-cream/20 bg-ink/40 px-4 py-3.5 text-[13px] text-cream outline-none transition-colors duration-200 placeholder:text-stone-muted focus:border-copper ${isSalon ? 'rounded-2xl' : ''}`;
     const [step, setStep] = useState('service');
     const [weekStart, setWeekStart] = useState(0);
     const [selectedDate, setSelectedDate] = useState(null);
@@ -144,10 +144,10 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
 
     const groupedSlots = useMemo(
         () => [
-            { label: 'Mañana', items: slots.filter((slot) => Number(slot.split(':')[0]) < 14) },
-            { label: 'Tarde', items: slots.filter((slot) => Number(slot.split(':')[0]) >= 14) },
+            { label: copy.morning, items: slots.filter((slot) => Number(slot.split(':')[0]) < 14) },
+            { label: copy.afternoon, items: slots.filter((slot) => Number(slot.split(':')[0]) >= 14) },
         ].filter((group) => group.items.length > 0),
-        [slots]
+        [slots, copy.morning, copy.afternoon]
     );
 
     useEffect(() => {
@@ -249,38 +249,38 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
         setCustomer({ customer_name: '', customer_phone: '', customer_email: '', notes: '' });
     };
 
-    const dateSummary = selectedDate ? formatLongDate(selectedDate) : 'Por elegir';
-    const timeSummary = selectedTime ?? 'Por elegir';
+    const dateSummary = selectedDate ? formatLongDate(selectedDate) : copy.placeholder;
+    const timeSummary = selectedTime ?? copy.placeholder;
 
     return (
         <section
             id="reservar"
-            className="relative border-t border-cream/20 bg-gradient-to-b from-ink via-[#2e2019] to-ink"
+            className="relative border-t border-cream/20 bg-gradient-to-b from-ink via-ink-deep to-ink"
         >
             <div className="mx-auto max-w-[1480px] px-4 py-[90px] md:px-6 lg:px-8 md:py-[130px]">
                 <div className="mb-[45px] max-w-[560px] md:mb-[65px]">
                     <span className="reveal-heading block font-sans text-[12px] font-medium tracking-[0.06em] text-copper uppercase">
-                        RESERVA ONLINE · EN 3 PASOS
+                        {copy.eyebrow}
                     </span>
                     <h2 className="reveal-heading mt-[23px] font-display text-[clamp(51px,6vw,88px)] leading-[0.98] font-semibold tracking-[-0.02em]">
-                        Reserva
+                        {copy.titleTop}
                         <br />
-                        tu{' '}
-                        <em className="font-serif font-normal italic tracking-normal text-peach">silla.</em>
+                        {copy.titleMid}{' '}
+                        <em className="font-serif font-normal italic tracking-normal text-peach">{copy.titleAccent}</em>
                     </h2>
                     <p className="mt-[26px] font-sans text-[18px] leading-[1.65] text-paper">
-                        Elige servicio, día y hora. Sin llamadas ni esperas: te guardamos el momento y te esperamos con el café puesto.
+                        {copy.description}
                     </p>
                 </div>
 
-                <div className="booking-card grid border border-cream/20 bg-surface shadow-[0_30px_80px_rgba(0,0,0,0.35)] lg:grid-cols-[0.8fr_1.5fr]">
+                <div className={`booking-card grid border border-cream/20 bg-surface lg:grid-cols-[0.8fr_1.5fr] ${cardShape} ${isSalon ? 'overflow-hidden shadow-[0_24px_70px_rgba(51,39,45,0.12)]' : 'shadow-[0_30px_80px_rgba(0,0,0,0.35)]'}`}>
                     <aside className="border-b border-cream/15 bg-ink/50 p-6 md:p-8 lg:border-r lg:border-b-0">
-                        <span className="font-sans text-[12px] font-medium tracking-[0.06em] text-copper uppercase">Tu reserva</span>
+                        <span className="font-sans text-[12px] font-medium tracking-[0.06em] text-copper uppercase">{copy.summaryTitle}</span>
                         <div className="mt-4">
                             <SummaryRow
                                 icon={Scissors}
                                 label="Servicio"
-                                value={selectedService ? selectedService.name : 'Por elegir'}
+                                value={selectedService ? selectedService.name : copy.placeholder}
                                 isPlaceholder={!selectedService}
                             />
                             <SummaryRow
@@ -296,13 +296,13 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                 value={
                                     selectedService
                                         ? `${selectedService.price} · ${selectedService.duration.toLowerCase()}`
-                                        : 'Por elegir'
+                                        : copy.placeholder
                                 }
                                 isPlaceholder={!selectedService}
                             />
                         </div>
                         <div className="mt-6 border-t border-cream/15 pt-5">
-                            <span className="block text-[12px] text-stone-muted">¿Prefieres llamar?</span>
+                            <span className="block text-[12px] text-stone-muted">{copy.callPrompt}</span>
                             <a
                                 href={phoneHref}
                                 className="mt-2 inline-flex items-center gap-2 text-[13px] text-cream no-underline transition-colors duration-200 hover:text-copper"
@@ -326,7 +326,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                             {step === 'service' && (
                                 <>
                                     <h3 className="mb-6 font-display text-[28px] font-semibold tracking-[-0.02em] md:text-[36px]">
-                                        ¿Qué hacemos hoy?
+                                        {copy.serviceQuestion}
                                     </h3>
                                     <div className="grid gap-3 sm:grid-cols-2">
                                         {config.services.map((service) => {
@@ -338,14 +338,14 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                                     type="button"
                                                     onClick={() => onChooseService(service.id)}
                                                     aria-pressed={isActive}
-                                                    className={`relative flex cursor-pointer flex-col gap-4 border p-5 text-left text-cream transition-all duration-300 ${
+                                                    className={`relative flex cursor-pointer flex-col gap-4 border p-5 text-left text-cream transition-all duration-300 ${optionShape} ${
                                                         isActive
                                                             ? 'border-copper bg-copper/10 shadow-[0_0_0_1px_var(--color-copper)]'
                                                             : 'border-cream/20 bg-transparent hover:-translate-y-0.5 hover:border-cream/40'
                                                     }`}
                                                 >
                                                     <div className="flex items-start justify-between">
-                                                        <span className="flex size-10 items-center justify-center border border-cream/20 text-copper">
+                                                        <span className={`flex size-10 items-center justify-center border border-cream/20 text-copper ${isSalon ? 'rounded-full' : ''}`}>
                                                             <ServiceIcon name={service.icon} className="size-5" />
                                                         </span>
                                                         <span
@@ -354,7 +354,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                                             }`}
                                                         >
                                                             {isActive && (
-                                                                <Check className="size-3 text-[#241512]" strokeWidth={3} aria-hidden="true" />
+                                                                <Check className="size-3 text-on-accent" strokeWidth={3} aria-hidden="true" />
                                                             )}
                                                         </span>
                                                     </div>
@@ -373,8 +373,8 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                                         </strong>
                                                     </div>
                                                     {service.featured && (
-                                                        <i className="absolute top-0 right-0 translate-x-0 -translate-y-1/2 border border-copper bg-surface px-2 py-1 font-sans text-[11px] font-medium tracking-[0.05em] text-copper uppercase not-italic">
-                                                            Favorito
+                                                        <i className={`absolute top-0 right-0 translate-x-0 -translate-y-1/2 border border-copper bg-surface px-2 py-1 font-sans text-[11px] font-medium tracking-[0.05em] text-copper uppercase not-italic ${isSalon ? 'rounded-full' : ''}`}>
+                                                            {copy.favorite}
                                                         </i>
                                                     )}
                                                 </button>
@@ -388,7 +388,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                             onClick={goToSchedule}
                                             className={`w-full sm:w-auto ${primaryButtonClass}`}
                                         >
-                                            <span>Elegir día y hora</span>
+                                            <span>{copy.chooseDay}</span>
                                             <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
                                         </button>
                                     </div>
@@ -398,7 +398,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                             {step === 'schedule' && (
                                 <>
                                     <h3 className="mb-6 font-display text-[28px] font-semibold tracking-[-0.02em] md:text-[36px]">
-                                        ¿Cuándo te viene bien?
+                                        {copy.scheduleQuestion}
                                     </h3>
 
                                     <div className="flex items-center gap-2">
@@ -407,7 +407,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                             aria-label="Semana anterior"
                                             disabled={weekStart === 0}
                                             onClick={() => setWeekStart((previous) => Math.max(0, previous - VISIBLE_DAYS))}
-                                            className="flex size-9 shrink-0 cursor-pointer items-center justify-center border border-cream/20 bg-transparent text-cream transition-colors duration-200 hover:border-copper disabled:cursor-not-allowed disabled:opacity-30"
+                                            className={`flex size-9 shrink-0 cursor-pointer items-center justify-center border border-cream/20 bg-transparent text-cream transition-colors duration-200 hover:border-copper disabled:cursor-not-allowed disabled:opacity-30 ${isSalon ? 'rounded-full' : ''}`}
                                         >
                                             <ChevronLeft className="size-4" aria-hidden="true" />
                                         </button>
@@ -422,15 +422,15 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                                         type="button"
                                                         disabled={!isOpen}
                                                         onClick={() => setSelectedDate(day.key)}
-                                                        className={`flex cursor-pointer flex-col items-center gap-0.5 border px-1 py-2.5 transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-30 ${
+                                                        className={`flex cursor-pointer flex-col items-center gap-0.5 border px-1 py-2.5 transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-30 ${controlShape} ${
                                                             isSelected
-                                                                ? 'border-copper bg-copper text-[#241512]'
+                                                                ? 'border-copper bg-copper text-on-accent'
                                                                 : 'border-cream/20 bg-transparent text-cream hover:border-cream/50'
                                                         }`}
                                                     >
                                                         <span
                                                             className={`font-sans text-[11px] font-medium tracking-[0.03em] ${
-                                                                isSelected ? 'text-[#241512]' : 'text-stone-muted'
+                                                                isSelected ? 'text-on-accent' : 'text-stone-muted'
                                                             }`}
                                                         >
                                                             {day.weekday}
@@ -438,7 +438,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                                         <b className="font-display text-[20px] leading-none">{day.dayNumber}</b>
                                                         <span
                                                             className={`font-sans text-[11px] font-medium tracking-[0.03em] ${
-                                                                isSelected ? 'text-[#241512]' : 'text-stone-muted'
+                                                                isSelected ? 'text-on-accent' : 'text-stone-muted'
                                                             }`}
                                                         >
                                                             {day.isToday ? 'HOY' : day.month}
@@ -454,7 +454,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                             onClick={() =>
                                                 setWeekStart((previous) => Math.min(days.length - VISIBLE_DAYS, previous + VISIBLE_DAYS))
                                             }
-                                            className="flex size-9 shrink-0 cursor-pointer items-center justify-center border border-cream/20 bg-transparent text-cream transition-colors duration-200 hover:border-copper disabled:cursor-not-allowed disabled:opacity-30"
+                                            className={`flex size-9 shrink-0 cursor-pointer items-center justify-center border border-cream/20 bg-transparent text-cream transition-colors duration-200 hover:border-copper disabled:cursor-not-allowed disabled:opacity-30 ${isSalon ? 'rounded-full' : ''}`}
                                         >
                                             <ChevronRight className="size-4" aria-hidden="true" />
                                         </button>
@@ -462,15 +462,15 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
 
                                     <div className="mt-8 min-h-[140px]">
                                         {!selectedDate ? (
-                                            <p className="text-[13px] text-stone-muted">No hay días disponibles por ahora.</p>
+                                            <p className="text-[13px] text-stone-muted">{copy.noDays}</p>
                                         ) : isLoadingSlots ? (
                                             <div className="flex items-center gap-2 text-[13px] text-stone-muted">
                                                 <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-                                                <span>Buscando horarios</span>
+                                                <span>{copy.searching}</span>
                                             </div>
                                         ) : groupedSlots.length === 0 ? (
                                             <p className="text-[13px] text-stone-muted">
-                                                No quedan horarios ese día. Prueba con otra fecha.
+                                                {copy.noSlots}
                                             </p>
                                         ) : (
                                             <div className="grid gap-6">
@@ -485,9 +485,9 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                                                     key={slot}
                                                                     type="button"
                                                                     onClick={() => setSelectedTime(slot)}
-                                                                    className={`cursor-pointer border py-3 font-sans text-[14px] font-medium transition-colors duration-200 ${
+                                                                    className={`cursor-pointer border py-3 font-sans text-[14px] font-medium transition-colors duration-200 ${controlShape} ${
                                                                         selectedTime === slot
-                                                                            ? 'border-copper bg-copper text-[#241512]'
+                                                                            ? 'border-copper bg-copper text-on-accent'
                                                                             : 'border-cream/20 bg-transparent text-cream hover:border-cream/50'
                                                                     }`}
                                                                 >
@@ -504,7 +504,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                     <div className="mt-8 flex items-center justify-between gap-4">
                                         <button type="button" onClick={() => goToStep('service')} className={ghostButtonClass}>
                                             <ArrowLeft className="size-3.5" aria-hidden="true" />
-                                            <span>Atrás</span>
+                                            <span>{copy.backLabel}</span>
                                         </button>
                                         <button
                                             type="button"
@@ -512,7 +512,7 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                             onClick={() => goToStep('details')}
                                             className={primaryButtonClass}
                                         >
-                                            <span>Continuar</span>
+                                            <span>{copy.continueLabel}</span>
                                             <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
                                         </button>
                                     </div>
@@ -522,31 +522,31 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                             {step === 'details' && (
                                 <form onSubmit={submitBooking}>
                                     <h3 className="mb-2 font-display text-[28px] font-semibold tracking-[-0.02em] md:text-[36px]">
-                                        Casi listo
+                                        {copy.detailsTitle}
                                     </h3>
                                     <p className="mb-6 text-[13px] text-stone-muted">
-                                        Solo necesitamos saber cómo contactarte si hay algún cambio.
+                                        {copy.detailsDescription}
                                     </p>
                                     <div className="grid gap-4">
                                         <label className="grid gap-2">
-                                            <span className="font-sans text-[12px] font-medium tracking-[0.05em] text-stone-muted uppercase">Nombre</span>
+                                            <span className="font-sans text-[12px] font-medium tracking-[0.05em] text-stone-muted uppercase">{copy.nameLabel}</span>
                                             <input
                                                 required
                                                 type="text"
                                                 autoComplete="name"
-                                                placeholder="Tu nombre"
+                                                placeholder={copy.namePlaceholder}
                                                 value={customer.customer_name}
                                                 onChange={updateCustomerField('customer_name')}
                                                 className={inputClass}
                                             />
                                         </label>
                                         <label className="grid gap-2">
-                                            <span className="font-sans text-[12px] font-medium tracking-[0.05em] text-stone-muted uppercase">Teléfono</span>
+                                            <span className="font-sans text-[12px] font-medium tracking-[0.05em] text-stone-muted uppercase">{copy.phoneLabel}</span>
                                             <input
                                                 required
                                                 type="tel"
                                                 autoComplete="tel"
-                                                placeholder="+34 600 00 00 00"
+                                                placeholder={copy.phonePlaceholder}
                                                 value={customer.customer_phone}
                                                 onChange={updateCustomerField('customer_phone')}
                                                 className={inputClass}
@@ -554,12 +554,12 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                         </label>
                                         <label className="grid gap-2">
                                             <span className="font-sans text-[12px] font-medium tracking-[0.05em] text-stone-muted uppercase">
-                                                Correo (opcional)
+                                                {copy.emailLabel}
                                             </span>
                                             <input
                                                 type="email"
                                                 autoComplete="email"
-                                                placeholder="tu@correo.com"
+                                                placeholder={copy.emailPlaceholder}
                                                 value={customer.customer_email}
                                                 onChange={updateCustomerField('customer_email')}
                                                 className={inputClass}
@@ -567,11 +567,11 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                         </label>
                                         <label className="grid gap-2">
                                             <span className="font-sans text-[12px] font-medium tracking-[0.05em] text-stone-muted uppercase">
-                                                Observaciones (opcional)
+                                                {copy.notesLabel}
                                             </span>
                                             <textarea
                                                 rows={2}
-                                                placeholder="Ej. degradado bajo, perfilado a navaja..."
+                                                placeholder={copy.notesPlaceholder}
                                                 value={customer.notes}
                                                 onChange={updateCustomerField('notes')}
                                                 className={inputClass}
@@ -581,10 +581,10 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
                                     <div className="mt-8 flex items-center justify-between gap-4">
                                         <button type="button" onClick={() => goToStep('schedule')} className={ghostButtonClass}>
                                             <ArrowLeft className="size-3.5" aria-hidden="true" />
-                                            <span>Atrás</span>
+                                            <span>{copy.backLabel}</span>
                                         </button>
                                         <button type="submit" disabled={isSubmitting} className={primaryButtonClass}>
-                                            <span>{isSubmitting ? 'Reservando' : 'Confirmar reserva'}</span>
+                                            <span>{isSubmitting ? copy.submittingLabel : copy.confirmLabel}</span>
                                             {isSubmitting ? (
                                                 <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
                                             ) : (
@@ -597,21 +597,21 @@ export function BookingSection({ config, selectedServiceId, onChooseService }) {
 
                             {step === 'done' && confirmedBooking && (
                                 <div className="flex min-h-[380px] flex-col items-center justify-center text-center">
-                                    <span className="flex size-16 items-center justify-center rounded-full bg-copper text-[#241512]">
+                                    <span className="flex size-16 items-center justify-center rounded-full bg-copper text-on-accent">
                                         <Check className="size-8" strokeWidth={2.5} aria-hidden="true" />
                                     </span>
                                     <h3 className="mt-6 font-display text-[32px] font-semibold tracking-[-0.02em] md:text-[40px]">
-                                        Tu silla está guardada
+                                        {copy.doneTitle}
                                     </h3>
                                     <p className="mt-3 max-w-[360px] text-[13px] leading-[1.6] text-stone-muted">
                                         {selectedService.name} el {formatLongDate(selectedDate)} a las {selectedTime}. Te contactaremos al{' '}
                                         {customer.customer_phone} si hay algún cambio.
                                     </p>
-                                    <span className="mt-5 border border-cream/20 px-3 py-1.5 font-sans text-[12px] font-medium tracking-[0.05em] text-copper">
-                                        RESERVA N.º {confirmedBooking.id}
+                                    <span className={`mt-5 border border-cream/20 px-3 py-1.5 font-sans text-[12px] font-medium tracking-[0.05em] text-copper ${isSalon ? 'rounded-full' : ''}`}>
+                                        {copy.numberPrefix} {confirmedBooking.id}
                                     </span>
                                     <button type="button" onClick={restartBooking} className={`mt-8 ${ghostButtonClass}`}>
-                                        Hacer otra reserva
+                                        {copy.restartLabel}
                                     </button>
                                 </div>
                             )}

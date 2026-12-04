@@ -15,6 +15,7 @@ class ShopSettingFactory extends Factory
             'brand_top' => 'STUDIO',
             'brand_bottom' => 'BARBER',
             'brand_full' => 'STUDIO BARBER',
+            'design' => 'barber',
             'category' => 'BARBERÍA CONTEMPORÁNEA · TU CIUDAD',
             'city' => 'TU CIUDAD',
             'since_label' => 'DESDE 2024',

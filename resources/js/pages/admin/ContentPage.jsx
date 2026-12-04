@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
@@ -18,6 +19,15 @@ const settingsSections = {
         { name: 'brand_top', label: 'Marca (línea superior)' },
         { name: 'brand_bottom', label: 'Marca (línea inferior)' },
         { name: 'brand_full', label: 'Nombre completo' },
+        {
+            name: 'design',
+            label: 'Diseño de la landing',
+            type: 'select',
+            options: [
+                { value: 'barber', label: 'Barbería' },
+                { value: 'salon', label: 'Salón de belleza' },
+            ],
+        },
         { name: 'category', label: 'Categoría' },
         { name: 'city', label: 'Ciudad' },
         { name: 'since_label', label: 'Texto de fundación' },
@@ -42,6 +52,19 @@ const settingsSections = {
         { name: 'instagram', label: 'Instagram' },
         { name: 'slot_interval_minutes', label: 'Intervalo entre citas (minutos)', type: 'number' },
     ],
+};
+
+const defaultDesignImages = {
+    barber: {
+        hero_image_path: '/images/hero-barber.jpg',
+        ambience_image_path: '/images/ambience-detail.jpg',
+        space_image_path: '/images/space-interior.jpg',
+    },
+    salon: {
+        hero_image_path: '/images/salon-hero.jpg',
+        ambience_image_path: '/images/salon-ambience.jpg',
+        space_image_path: '/images/salon-space.jpg',
+    },
 };
 
 const imageFields = [
@@ -87,6 +110,19 @@ function SettingsFields({ fields, values, onChange }) {
                             value={values[field.name]}
                             onChange={(event) => onChange(field.name, event.target.value)}
                         />
+                    ) : field.type === 'select' ? (
+                        <Select value={values[field.name]} onValueChange={(value) => onChange(field.name, value)}>
+                            <SelectTrigger id={`setting-${field.name}`} className="w-full">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {field.options.map((option) => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     ) : (
                         <Input
                             id={`setting-${field.name}`}
@@ -111,7 +147,23 @@ function LandingSettingsCard() {
             .catch((error) => toast.error(error.message));
     }, []);
 
-    const updateSetting = (name, value) => setSettings((previous) => ({ ...previous, [name]: value }));
+    const updateSetting = (name, value) =>
+        setSettings((previous) => {
+            const next = { ...previous, [name]: value };
+
+            if (name === 'design' && defaultDesignImages[value]) {
+                const targetDefaults = defaultDesignImages[value];
+
+                for (const field of imageFields) {
+                    const knownDefaults = Object.values(defaultDesignImages).map((set) => set[field.name]);
+                    if (!previous[field.name] || knownDefaults.includes(previous[field.name])) {
+                        next[field.name] = targetDefaults[field.name];
+                    }
+                }
+            }
+
+            return next;
+        });
 
     const saveSettings = async () => {
         setIsSaving(true);

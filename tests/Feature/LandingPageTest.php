@@ -52,6 +52,48 @@ class LandingPageTest extends TestCase
         $response->assertDontSee('Enlace oculto', false);
     }
 
+    public function test_landing_uses_the_design_selected_in_database(): void
+    {
+        ShopSetting::factory()->create(['design' => 'salon']);
+
+        $content = app(LandingPageContent::class)->build();
+
+        $this->assertSame('salon', $content['design']);
+        $this->assertSame('/images/salon-hero.jpg', $content['images']['hero']);
+        $this->assertSame('/images/salon-ambience.jpg', $content['images']['ambience']);
+        $this->assertSame('/images/salon-space.jpg', $content['images']['space']);
+
+        $this->get(route('landing'))
+            ->assertOk()
+            ->assertSee('data-design="salon"', false);
+    }
+
+    public function test_salon_design_preserves_custom_uploaded_images(): void
+    {
+        ShopSetting::factory()->create([
+            'design' => 'salon',
+            'hero_image_path' => '/storage/landing/custom-hero.jpg',
+        ]);
+
+        $content = app(LandingPageContent::class)->build();
+
+        $this->assertSame('/storage/landing/custom-hero.jpg', $content['images']['hero']);
+        $this->assertSame('/images/salon-ambience.jpg', $content['images']['ambience']);
+    }
+
+    public function test_landing_defaults_to_the_barber_design(): void
+    {
+        ShopSetting::factory()->create();
+
+        $content = app(LandingPageContent::class)->build();
+
+        $this->assertSame('barber', $content['design']);
+
+        $this->get(route('landing'))
+            ->assertOk()
+            ->assertSee('data-design="barber"', false);
+    }
+
     public function test_landing_formats_price_and_duration_for_the_frontend(): void
     {
         ShopSetting::factory()->create();

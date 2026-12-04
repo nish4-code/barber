@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 #[Fillable([
-    'brand_top', 'brand_bottom', 'brand_full', 'category', 'city', 'since_label',
+    'brand_top', 'brand_bottom', 'brand_full', 'design', 'category', 'city', 'since_label',
     'hours_short', 'hours_line_one', 'hours_line_two', 'address_short',
     'address_line_one', 'address_line_two', 'phone', 'email', 'instagram',
     'intro', 'ambience', 'space', 'hero_image_path', 'ambience_image_path',

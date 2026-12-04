@@ -24,12 +24,39 @@
     --color-stone-muted: #d8c6b4;
     --color-stone-dim: #d3c3b6;
     --color-stone-faint: #a0917f;
+    --color-on-accent: #241512;
+    --color-on-image: #fbf3e8;
+    --color-sage: #8a9a7f;
+    --color-blush: #f3d9de;
+}
+
+:root[data-design='salon'] {
+    --font-sans: 'Jost', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --color-ink: #f7f1f3;
+    --color-ink-deep: #efe4e7;
+    --color-surface: #fffafb;
+    --color-cream: #33272d;
+    --color-paper: #6b5860;
+    --color-rust: #9c5567;
+    --color-copper: #a85f72;
+    --color-copper-hover: #bb7688;
+    --color-peach: #9c5567;
+    --color-peach-soft: #b06a7b;
+    --color-stone-muted: #887079;
+    --color-stone-dim: #887079;
+    --color-stone-faint: #a48e96;
+    --color-on-accent: #fffafb;
+    --color-on-image: #fff8f6;
+    --color-sage: #7f8d78;
+    --color-blush: #f0d5da;
 }
 
 @layer base {
     * {
         scrollbar-width: thin;
-        scrollbar-color: rgb(255 122 46 / 0.45) var(--color-ink);
+        scrollbar-color: color-mix(in srgb, var(--color-copper) 45%, transparent) var(--color-ink);
     }
 
     html {
@@ -46,6 +73,10 @@
         background-attachment: fixed;
     }
 
+    :root[data-design='salon'] body {
+        background-image: radial-gradient(900px circle at 88% -6%, rgb(168 95 114 / 0.16), transparent 60%), radial-gradient(760px circle at 0% 42%, rgb(127 141 120 / 0.14), transparent 62%), linear-gradient(180deg, #fbf6f7 0%, #f7f1f3 45%, #f4eef0 100%);
+    }
+
     ::-webkit-scrollbar {
         width: 8px;
         height: 8px;
@@ -56,7 +87,7 @@
     }
 
     ::-webkit-scrollbar-thumb {
-        background-color: rgb(255 122 46 / 0.42);
+        background-color: color-mix(in srgb, var(--color-copper) 42%, transparent);
         border-radius: 9999px;
         border: 2px solid var(--color-ink);
     }
@@ -68,4 +99,11 @@
 
 .barber-grain {
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.salon-atmosphere {
+    background:
+        radial-gradient(620px circle at 12% 8%, rgb(168 95 114 / 0.18), transparent 62%),
+        radial-gradient(560px circle at 92% 26%, rgb(127 141 120 / 0.16), transparent 60%),
+        radial-gradient(720px circle at 50% 110%, rgb(240 213 218 / 0.55), transparent 65%);
 }
