@@ -18,10 +18,15 @@ import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/components/admin/FormField';
+import { ImageUploadField } from '@/components/admin/ImageUploadField';
 import { apiDelete, apiGet, apiPost, apiPut } from '@/lib/api';
 
 function FieldControl({ field, value, onChange }) {
     const inputId = `field-${field.name}`;
+
+    if (field.type === 'image') {
+        return <ImageUploadField label="" path={value} onUploaded={onChange} />;
+    }
 
     if (field.type === 'textarea') {
         return <Textarea id={inputId} value={value} rows={3} onChange={(event) => onChange(event.target.value)} />;

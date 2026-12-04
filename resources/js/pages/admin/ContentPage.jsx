@@ -93,6 +93,14 @@ const testimonialFields = [
     { name: 'is_active', label: 'Visible', type: 'switch' },
 ];
 
+const portfolioFields = [
+    { name: 'title', label: 'Título del trabajo', type: 'text' },
+    { name: 'category', label: 'Categoría', type: 'text' },
+    { name: 'image_path', label: 'Fotografía', type: 'image', fullWidth: true },
+    { name: 'sort_order', label: 'Orden', type: 'number' },
+    { name: 'is_active', label: 'Visible', type: 'switch' },
+];
+
 function SettingsFields({ fields, values, onChange }) {
     return (
         <div className="grid gap-4 md:grid-cols-2">
@@ -242,12 +250,51 @@ export function ContentPage() {
         <div className="grid gap-6">
             <LandingSettingsCard />
 
-            <Tabs defaultValue="ambience">
-                <TabsList className="mb-4">
+            <Tabs defaultValue="portfolio">
+                <TabsList className="mb-4 flex h-auto flex-wrap">
+                    <TabsTrigger value="portfolio">Trabajos y resultados</TabsTrigger>
                     <TabsTrigger value="ambience">Puntos del ambiente</TabsTrigger>
                     <TabsTrigger value="nav">Menú</TabsTrigger>
                     <TabsTrigger value="testimonials">Testimonios</TabsTrigger>
                 </TabsList>
+                <TabsContent value="portfolio">
+                    <CollectionEditor
+                        title="Trabajos y resultados"
+                        description="Galería de resultados que aparece debajo de la introducción en la landing."
+                        endpoint="/api/v1/admin/portfolio-items"
+                        itemLabel="Trabajo"
+                        fields={portfolioFields}
+                        columns={[
+                            {
+                                header: 'Foto',
+                                render: (item) => (
+                                    <img
+                                        src={item.image_path}
+                                        alt={item.title}
+                                        className="size-12 rounded-md border object-cover"
+                                    />
+                                ),
+                            },
+                            { header: 'Título', render: (item) => <span className="font-medium">{item.title}</span> },
+                            { header: 'Categoría', render: (item) => item.category },
+                            {
+                                header: 'Estado',
+                                render: (item) => (
+                                    <Badge variant={item.is_active ? 'default' : 'secondary'}>
+                                        {item.is_active ? 'Visible' : 'Oculto'}
+                                    </Badge>
+                                ),
+                            },
+                        ]}
+                        emptyValues={{
+                            title: '',
+                            category: '',
+                            image_path: '/images/barber-work-1.jpg',
+                            sort_order: 0,
+                            is_active: true,
+                        }}
+                    />
+                </TabsContent>
                 <TabsContent value="ambience">
                     <CollectionEditor
                         title="Puntos del ambiente"

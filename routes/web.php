@@ -41,6 +41,7 @@ Route::prefix('api/v1')->group(function () {
         Route::apiResource('ambience-points', Admin\AmbiencePointController::class)->except('show');
         Route::apiResource('nav-links', Admin\NavLinkController::class)->except('show');
         Route::apiResource('testimonials', Admin\TestimonialController::class)->except('show');
+        Route::apiResource('portfolio-items', Admin\PortfolioItemController::class)->except('show');
         Route::apiResource('bookings', Admin\BookingController::class)->only(['index', 'store', 'update', 'destroy']);
     });
 });
