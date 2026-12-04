@@ -150,7 +150,7 @@ function AdminShell({ user, theme, onToggleTheme, onSetTheme, onUserUpdated, onL
                     <div className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-md">
                         <Scissors className="size-4" />
                     </div>
-                    <span className="font-semibold">Barber Studio</span>
+                    <span className="font-semibold">Atelier Lumière</span>
                 </SidebarHeader>
                 <SidebarContent>
                     {sidebarGroups.map((group) => (

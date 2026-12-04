@@ -47,16 +47,16 @@ export function LoginPage({ onLoggedIn }) {
     return (
         <div className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
             <div className="relative hidden overflow-hidden lg:block">
-                <img src="/images/hero-barber.jpg" alt="" className="absolute inset-0 size-full object-cover" />
+                <img src="/images/salon-hero.jpg" alt="" className="absolute inset-0 size-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/30" />
                 <div className="relative flex h-full flex-col justify-between p-12 text-white">
                     <div className="flex items-center gap-2.5">
                         <Sparkle className="size-6 fill-[#d26a3d] text-[#d26a3d]" strokeWidth={1.5} />
-                        <span className="text-lg font-semibold tracking-tight">Barber Studio</span>
+                        <span className="text-lg font-semibold tracking-tight">Atelier Lumière</span>
                     </div>
                     <div className="max-w-md">
                         <h2 className="text-4xl leading-tight font-semibold tracking-tight">
-                            Gestiona tu barbería con la misma precisión que un buen corte.
+                            Gestiona tu salón de belleza con la misma calma y detalle de cada ritual.
                         </h2>
                         <ul className="mt-8 grid gap-4">
                             {highlights.map((item) => (
@@ -77,7 +77,7 @@ export function LoginPage({ onLoggedIn }) {
                 <div className="relative w-full max-w-sm">
                     <div className="mb-8 flex items-center gap-2.5 lg:hidden">
                         <Sparkle className="text-primary size-6 fill-current" strokeWidth={1.5} />
-                        <span className="text-lg font-semibold tracking-tight">Barber Studio</span>
+                        <span className="text-lg font-semibold tracking-tight">Atelier Lumière</span>
                     </div>
 
                     <div className="mb-8 grid gap-2">

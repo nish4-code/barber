@@ -10,10 +10,11 @@ class ServiceSeeder extends Seeder
     public function run(): void
     {
         $services = [
-            ['name' => 'Corte clásico', 'detail' => 'Tijera, máquina y acabado a navaja', 'duration_minutes' => 45, 'price' => 28, 'icon' => 'scissors', 'is_featured' => false],
-            ['name' => 'Skin fade', 'detail' => 'Degradado preciso, como debe ser', 'duration_minutes' => 50, 'price' => 32, 'icon' => 'contrast', 'is_featured' => false],
-            ['name' => 'Barba clásica', 'detail' => 'Perfilado, toalla caliente y ritual', 'duration_minutes' => 30, 'price' => 22, 'icon' => 'circle-dashed', 'is_featured' => false],
-            ['name' => 'Corte + barba', 'detail' => 'El ritual completo de la casa', 'duration_minutes' => 75, 'price' => 48, 'icon' => 'sparkle', 'is_featured' => true],
+            ['name' => 'Corte y brushing', 'detail' => 'Diagnóstico, lavado relajante, corte y secado con forma', 'duration_minutes' => 60, 'price' => 65, 'icon' => 'scissors', 'is_featured' => false],
+            ['name' => 'Balayage e iluminación', 'detail' => 'Diseño de luz natural con matiz y protección capilar', 'duration_minutes' => 150, 'price' => 240, 'icon' => 'sparkle', 'is_featured' => true],
+            ['name' => 'Ritual de hidratación botánica', 'detail' => 'Mascarilla nutritiva, masaje craneal y sellado de brillo', 'duration_minutes' => 45, 'price' => 85, 'icon' => 'droplets', 'is_featured' => false],
+            ['name' => 'Manicure spa semipermanente', 'detail' => 'Limado, cutícula, exfoliación y esmaltado duradero', 'duration_minutes' => 50, 'price' => 55, 'icon' => 'flower', 'is_featured' => false],
+            ['name' => 'Peinado de evento', 'detail' => 'Ondas suaves, recogido o styling de larga duración', 'duration_minutes' => 60, 'price' => 90, 'icon' => 'brush', 'is_featured' => false],
         ];
 
         foreach ($services as $index => $service) {
