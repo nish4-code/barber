@@ -13,7 +13,7 @@ class PortfolioItemSeeder extends Seeder
             ['title' => 'Balayage miel', 'category' => 'Color', 'image_path' => '/images/salon-work-1.jpg'],
             ['title' => 'Recogido suave', 'category' => 'Peinado', 'image_path' => '/images/salon-work-2.jpg'],
             ['title' => 'Manicure nude spa', 'category' => 'Manicure', 'image_path' => '/images/salon-work-3.jpg'],
-            ['title' => 'Ritual facial botánico', 'category' => 'Cuidado facial', 'image_path' => '/images/salon-work-4.jpg'],
+            ['title' => 'Tratamiento facial botánico', 'category' => 'Cuidado facial', 'image_path' => '/images/salon-work-4.jpg'],
         ];
 
         foreach ($items as $index => $item) {

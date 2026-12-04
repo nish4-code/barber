@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { ImageUp, LoaderCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Image as ImageIcon, ImageUp, LoaderCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { apiPost } from '@/lib/api';
@@ -7,6 +7,20 @@ import { apiPost } from '@/lib/api';
 export function ImageUploadField({ label, path, onUploaded }) {
     const inputRef = useRef(null);
     const [isUploading, setIsUploading] = useState(false);
+    const [localPreview, setLocalPreview] = useState('');
+    const [hasLoadError, setHasLoadError] = useState(false);
+
+    useEffect(() => {
+        setHasLoadError(false);
+    }, [path, localPreview]);
+
+    useEffect(() => {
+        return () => {
+            if (localPreview) {
+                URL.revokeObjectURL(localPreview);
+            }
+        };
+    }, [localPreview]);
 
     const uploadFile = async (event) => {
         const file = event.target.files?.[0];
@@ -14,6 +28,10 @@ export function ImageUploadField({ label, path, onUploaded }) {
         if (!file) {
             return;
         }
+
+        const previewUrl = URL.createObjectURL(file);
+        setLocalPreview(previewUrl);
+        setHasLoadError(false);
 
         const formData = new FormData();
         formData.append('image', file);
@@ -24,6 +42,7 @@ export function ImageUploadField({ label, path, onUploaded }) {
             onUploaded(payload.data.path);
             toast.success('Imagen subida. Recuerda guardar los cambios.');
         } catch (error) {
+            setLocalPreview('');
             toast.error(error.message);
         } finally {
             setIsUploading(false);
@@ -31,11 +50,25 @@ export function ImageUploadField({ label, path, onUploaded }) {
         }
     };
 
+    const previewSrc = localPreview || path;
+
     return (
         <div className="grid gap-3">
-            <span className="text-sm leading-none font-medium">{label}</span>
-            <div className="bg-muted aspect-video overflow-hidden rounded-lg border">
-                <img src={path} alt={label} className="size-full object-cover" />
+            {label && <span className="text-sm leading-none font-medium">{label}</span>}
+            <div className="bg-muted flex aspect-video items-center justify-center overflow-hidden rounded-lg border">
+                {previewSrc && !hasLoadError ? (
+                    <img
+                        src={previewSrc}
+                        alt={label || 'Vista previa'}
+                        onError={() => setHasLoadError(true)}
+                        className="size-full object-cover"
+                    />
+                ) : (
+                    <div className="text-muted-foreground flex flex-col items-center gap-1.5 text-xs">
+                        <ImageIcon className="size-6 opacity-50" />
+                        <span>Sin vista previa disponible</span>
+                    </div>
+                )}
             </div>
             <input
                 ref={inputRef}

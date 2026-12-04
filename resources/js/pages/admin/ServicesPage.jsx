@@ -21,7 +21,7 @@ const currencyOptions = [
 
 const serviceFields = [
     { name: 'name', label: 'Nombre', type: 'text' },
-    { name: 'sort_order', label: 'Orden', type: 'number' },
+    { name: 'sort_order', label: 'Posición en la web', type: 'number', hint: 'Número menor aparece primero (ej. 1, 2, 3).' },
     { name: 'detail', label: 'Descripción corta', type: 'text', fullWidth: true },
     { name: 'duration_minutes', label: 'Duración (minutos)', type: 'number' },
     { name: 'price', label: 'Precio', type: 'number', step: '0.01' },

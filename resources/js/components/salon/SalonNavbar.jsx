@@ -75,7 +75,7 @@ export function SalonNavbar({ config, isMenuOpen, onToggleMenu, onNavigate }) {
                 <a
                     href="#inicio"
                     onClick={(event) => handleLinkClick(event, '#inicio')}
-                    className="flex items-center gap-3 font-display text-[23px] leading-none font-semibold tracking-[-0.01em] text-cream no-underline"
+                    className="flex items-center gap-2.5 font-display text-[19px] leading-none font-semibold tracking-[-0.01em] text-cream no-underline sm:gap-3 sm:text-[23px]"
                 >
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-copper/30 bg-copper/10 text-copper">
                         <Flower2 className="size-4" strokeWidth={1.5} aria-hidden="true" />
@@ -119,9 +119,6 @@ export function SalonNavbar({ config, isMenuOpen, onToggleMenu, onNavigate }) {
                 </nav>
 
                 <div className="flex items-center gap-4">
-                    <span className="hidden font-sans text-[10px] font-medium tracking-[0.2em] text-stone-muted uppercase lg:inline">
-                        {config.hours}
-                    </span>
                     <a
                         href="#reservar"
                         onClick={(event) => handleLinkClick(event, '#reservar')}

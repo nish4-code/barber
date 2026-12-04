@@ -8,7 +8,7 @@ export function SalonAmbience({ config, onNavigate }) {
                     <div className="relative aspect-[4/5] overflow-hidden rounded-[32px_180px_32px_32px] border border-cream/10 shadow-[0_30px_90px_rgba(51,39,45,0.14)]">
                         <img
                             src={config.images.ambience}
-                            alt="Detalle de un ritual de belleza"
+                            alt="Detalle de un tratamiento de belleza"
                             className="h-full w-full object-cover saturate-[0.92]"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[rgba(47,35,39,0.5)] via-transparent to-transparent" />

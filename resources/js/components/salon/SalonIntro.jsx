@@ -10,7 +10,7 @@ export function SalonIntro({ config }) {
                     <span className="h-px w-10 bg-copper/40" aria-hidden="true" />
                     <Sparkles className="size-4" strokeWidth={1.5} aria-hidden="true" />
                     <span className="font-sans text-[10px] font-medium tracking-[0.28em] uppercase">
-                        Rituales de belleza
+                        Cuidado y belleza
                     </span>
                     <Sparkles className="size-4" strokeWidth={1.5} aria-hidden="true" />
                     <span className="h-px w-10 bg-copper/40" aria-hidden="true" />

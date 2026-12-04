@@ -56,7 +56,7 @@ export function LoginPage({ onLoggedIn }) {
                     </div>
                     <div className="max-w-md">
                         <h2 className="text-4xl leading-tight font-semibold tracking-tight">
-                            Gestiona tu salón de belleza con la misma calma y detalle de cada ritual.
+                            Gestiona tu salón de belleza con la misma calma y detalle de cada atención.
                         </h2>
                         <ul className="mt-8 grid gap-4">
                             {highlights.map((item) => (

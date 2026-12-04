@@ -5,9 +5,11 @@ use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\LandingPageController;
+use App\Http\Controllers\StorageMediaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', LandingPageController::class)->name('landing');
+Route::get('/media/{path}', StorageMediaController::class)->where('path', '.*')->name('media.show');
 
 Route::get('/admin/{any?}', fn () => view('admin'))->where('any', '.*')->name('admin');
 

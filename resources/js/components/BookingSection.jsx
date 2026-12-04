@@ -132,7 +132,9 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
     const [errorMessage, setErrorMessage] = useState('');
     const [customer, setCustomer] = useState({ customer_name: '', customer_phone: '', customer_email: '', notes: '' });
     const [confirmedBooking, setConfirmedBooking] = useState(null);
+    const sectionRef = useRef(null);
     const panelRef = useRef(null);
+    const hasChangedStepRef = useRef(false);
 
     const days = useMemo(buildDays, []);
     const visibleDays = days.slice(weekStart, weekStart + VISIBLE_DAYS);
@@ -153,6 +155,12 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
     useEffect(() => {
         if (panelRef.current) {
             gsap.fromTo(panelRef.current, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: 'power3.out' });
+        }
+
+        if (hasChangedStepRef.current) {
+            sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+            hasChangedStepRef.current = true;
         }
     }, [step]);
 
@@ -255,52 +263,59 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
     return (
         <section
             id="reservar"
-            className="relative border-t border-cream/20 bg-gradient-to-b from-ink via-ink-deep to-ink"
+            ref={sectionRef}
+            className="relative scroll-mt-20 border-t border-cream/20 bg-gradient-to-b from-ink via-ink-deep to-ink"
         >
-            <div className="mx-auto max-w-[1480px] px-4 py-[90px] md:px-6 lg:px-8 md:py-[130px]">
-                <div className="mb-[45px] max-w-[560px] md:mb-[65px]">
-                    <span className="reveal-heading block font-sans text-[12px] font-medium tracking-[0.06em] text-copper uppercase">
-                        {copy.eyebrow}
-                    </span>
-                    <h2 className="reveal-heading mt-[23px] font-display text-[clamp(51px,6vw,88px)] leading-[0.98] font-semibold tracking-[-0.02em]">
-                        {copy.titleTop}
-                        <br />
-                        {copy.titleMid}{' '}
-                        <em className="font-serif font-normal italic tracking-normal text-peach">{copy.titleAccent}</em>
-                    </h2>
-                    <p className="mt-[26px] font-sans text-[18px] leading-[1.65] text-paper">
-                        {copy.description}
-                    </p>
-                </div>
+            <div className="mx-auto max-w-[1480px] px-4 py-16 md:px-6 md:py-24 lg:px-8">
+                <div className={`booking-card grid border border-cream/20 bg-surface lg:grid-cols-[0.88fr_1.42fr] ${cardShape} ${isSalon ? 'overflow-hidden shadow-[0_24px_70px_rgba(51,39,45,0.12)]' : 'shadow-[0_30px_80px_rgba(0,0,0,0.35)]'}`}>
+                    <aside className="flex flex-col justify-between border-b border-cream/15 bg-ink/50 p-6 md:p-8 lg:border-r lg:border-b-0">
+                        <div>
+                            <div className="border-b border-cream/15 pb-6">
+                                <span className="reveal-heading block font-sans text-[11px] font-medium tracking-[0.14em] text-copper uppercase">
+                                    {copy.eyebrow}
+                                </span>
+                                <h2 className="reveal-heading mt-3 font-display text-[clamp(38px,4vw,56px)] leading-[0.98] font-semibold tracking-[-0.02em]">
+                                    {copy.titleTop}{' '}
+                                    {copy.titleMid}{' '}
+                                    <em className="font-serif font-normal italic tracking-normal text-peach">{copy.titleAccent}</em>
+                                </h2>
+                                <p className="mt-3 font-sans text-[14px] leading-[1.65] text-paper md:text-[15px]">
+                                    {copy.description}
+                                </p>
+                            </div>
 
-                <div className={`booking-card grid border border-cream/20 bg-surface lg:grid-cols-[0.8fr_1.5fr] ${cardShape} ${isSalon ? 'overflow-hidden shadow-[0_24px_70px_rgba(51,39,45,0.12)]' : 'shadow-[0_30px_80px_rgba(0,0,0,0.35)]'}`}>
-                    <aside className="border-b border-cream/15 bg-ink/50 p-6 md:p-8 lg:border-r lg:border-b-0">
-                        <span className="font-sans text-[12px] font-medium tracking-[0.06em] text-copper uppercase">{copy.summaryTitle}</span>
-                        <div className="mt-4">
-                            <SummaryRow
-                                icon={Scissors}
-                                label="Servicio"
-                                value={selectedService ? selectedService.name : copy.placeholder}
-                                isPlaceholder={!selectedService}
-                            />
-                            <SummaryRow
-                                icon={CalendarDays}
-                                label="Fecha"
-                                value={dateSummary}
-                                isPlaceholder={!selectedDate}
-                            />
-                            <SummaryRow icon={Clock} label="Hora" value={timeSummary} isPlaceholder={!selectedTime} />
-                            <SummaryRow
-                                icon={Wallet}
-                                label="Total"
-                                value={
-                                    selectedService
-                                        ? `${selectedService.price} · ${selectedService.duration.toLowerCase()}`
-                                        : copy.placeholder
-                                }
-                                isPlaceholder={!selectedService}
-                            />
+                            <div className="mt-6">
+                                <span className="font-sans text-[11px] font-medium tracking-[0.14em] text-copper uppercase">
+                                    {copy.summaryTitle}
+                                </span>
+                                <div className="mt-2">
+                                    <SummaryRow
+                                        icon={Scissors}
+                                        label="Servicio"
+                                        value={selectedService ? selectedService.name : copy.placeholder}
+                                        isPlaceholder={!selectedService}
+                                    />
+                                    <SummaryRow
+                                        icon={CalendarDays}
+                                        label="Fecha"
+                                        value={dateSummary}
+                                        isPlaceholder={!selectedDate}
+                                    />
+                                    <SummaryRow icon={Clock} label="Hora" value={timeSummary} isPlaceholder={!selectedTime} />
+                                    <SummaryRow
+                                        icon={Wallet}
+                                        label="Total"
+                                        value={
+                                            selectedService
+                                                ? `${selectedService.price} · ${selectedService.duration.toLowerCase()}`
+                                                : copy.placeholder
+                                        }
+                                        isPlaceholder={!selectedService}
+                                    />
+                                </div>
+                            </div>
                         </div>
+
                         <div className="mt-6 border-t border-cream/15 pt-5">
                             <span className="block text-[12px] text-stone-muted">{copy.callPrompt}</span>
                             <a
@@ -401,17 +416,17 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
                                         {copy.scheduleQuestion}
                                     </h3>
 
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-1.5 sm:gap-2">
                                         <button
                                             type="button"
                                             aria-label="Semana anterior"
                                             disabled={weekStart === 0}
                                             onClick={() => setWeekStart((previous) => Math.max(0, previous - VISIBLE_DAYS))}
-                                            className={`flex size-9 shrink-0 cursor-pointer items-center justify-center border border-cream/20 bg-transparent text-cream transition-colors duration-200 hover:border-copper disabled:cursor-not-allowed disabled:opacity-30 ${isSalon ? 'rounded-full' : ''}`}
+                                            className={`flex size-8 shrink-0 cursor-pointer items-center justify-center border border-cream/20 bg-transparent text-cream transition-colors duration-200 hover:border-copper disabled:cursor-not-allowed disabled:opacity-30 sm:size-9 ${isSalon ? 'rounded-full' : ''}`}
                                         >
                                             <ChevronLeft className="size-4" aria-hidden="true" />
                                         </button>
-                                        <div className="grid flex-1 grid-cols-7 gap-1.5 md:gap-2">
+                                        <div className="grid flex-1 grid-cols-7 gap-1 sm:gap-2">
                                             {visibleDays.map((day) => {
                                                 const isOpen = isOpenDay(day);
                                                 const isSelected = selectedDate === day.key;
@@ -422,22 +437,22 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
                                                         type="button"
                                                         disabled={!isOpen}
                                                         onClick={() => setSelectedDate(day.key)}
-                                                        className={`flex cursor-pointer flex-col items-center gap-0.5 border px-1 py-2.5 transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-30 ${controlShape} ${
+                                                        className={`flex cursor-pointer flex-col items-center gap-0.5 border px-0.5 py-2 transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-30 sm:px-1 sm:py-2.5 ${controlShape} ${
                                                             isSelected
                                                                 ? 'border-copper bg-copper text-on-accent'
                                                                 : 'border-cream/20 bg-transparent text-cream hover:border-cream/50'
                                                         }`}
                                                     >
                                                         <span
-                                                            className={`font-sans text-[11px] font-medium tracking-[0.03em] ${
+                                                            className={`font-sans text-[10px] font-medium tracking-[0.02em] sm:text-[11px] ${
                                                                 isSelected ? 'text-on-accent' : 'text-stone-muted'
                                                             }`}
                                                         >
                                                             {day.weekday}
                                                         </span>
-                                                        <b className="font-display text-[20px] leading-none">{day.dayNumber}</b>
+                                                        <b className="font-display text-[17px] leading-none sm:text-[20px]">{day.dayNumber}</b>
                                                         <span
-                                                            className={`font-sans text-[11px] font-medium tracking-[0.03em] ${
+                                                            className={`font-sans text-[10px] font-medium tracking-[0.02em] sm:text-[11px] ${
                                                                 isSelected ? 'text-on-accent' : 'text-stone-muted'
                                                             }`}
                                                         >
@@ -454,7 +469,7 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
                                             onClick={() =>
                                                 setWeekStart((previous) => Math.min(days.length - VISIBLE_DAYS, previous + VISIBLE_DAYS))
                                             }
-                                            className={`flex size-9 shrink-0 cursor-pointer items-center justify-center border border-cream/20 bg-transparent text-cream transition-colors duration-200 hover:border-copper disabled:cursor-not-allowed disabled:opacity-30 ${isSalon ? 'rounded-full' : ''}`}
+                                            className={`flex size-8 shrink-0 cursor-pointer items-center justify-center border border-cream/20 bg-transparent text-cream transition-colors duration-200 hover:border-copper disabled:cursor-not-allowed disabled:opacity-30 sm:size-9 ${isSalon ? 'rounded-full' : ''}`}
                                         >
                                             <ChevronRight className="size-4" aria-hidden="true" />
                                         </button>
@@ -479,7 +494,7 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
                                                         <span className="mb-3 block font-sans text-[12px] font-medium tracking-[0.06em] text-stone-muted uppercase">
                                                             {group.label}
                                                         </span>
-                                                        <div className="grid grid-cols-4 gap-2 md:grid-cols-5">
+                                                        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
                                                             {group.items.map((slot) => (
                                                                 <button
                                                                     key={slot}

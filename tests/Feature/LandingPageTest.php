@@ -10,6 +10,7 @@ use App\Models\ShopSetting;
 use App\Models\Testimonial;
 use App\Services\LandingPageContent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class LandingPageTest extends TestCase
@@ -116,5 +117,17 @@ class LandingPageTest extends TestCase
 
         $this->assertCount(1, $content['portfolio']);
         $this->assertSame('Balayage miel', $content['portfolio'][0]['title']);
+    }
+
+    public function test_media_route_serves_uploaded_public_files(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('landing/sample.txt', 'hello-media');
+
+        $this->get('/media/landing/sample.txt')
+            ->assertOk();
+
+        $this->get('/media/landing/missing.txt')
+            ->assertNotFound();
     }
 }

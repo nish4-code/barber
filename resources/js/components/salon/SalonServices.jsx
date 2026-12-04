@@ -5,7 +5,7 @@ export function SalonServices({ services, onSelectService }) {
     return (
         <section id="servicios" className="mx-auto max-w-[1320px] px-4 py-20 md:px-8 md:py-28">
             <div className="mx-auto max-w-[720px] text-center">
-                <span className="font-sans text-[10px] font-medium tracking-[0.28em] text-copper uppercase">Los rituales</span>
+                <span className="font-sans text-[10px] font-medium tracking-[0.28em] text-copper uppercase">Nuestros servicios</span>
                 <h2 className="salon-reveal mt-6 font-display text-[clamp(42px,5.5vw,76px)] leading-[0.94] font-medium tracking-[-0.02em] text-cream">
                     Cuidado a
                     <br />
