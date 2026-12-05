@@ -11,6 +11,7 @@ import {
     LoaderCircle,
     Phone,
     Scissors,
+    Sparkles,
     Wallet,
 } from 'lucide-react';
 import { ServiceIcon } from './ServiceIcon';
@@ -131,6 +132,7 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const [customer, setCustomer] = useState({ customer_name: '', customer_phone: '', customer_email: '', notes: '' });
+    const [loyaltyInfo, setLoyaltyInfo] = useState(null);
     const [confirmedBooking, setConfirmedBooking] = useState(null);
     const sectionRef = useRef(null);
     const stepsContainerRef = useRef(null);
@@ -201,6 +203,35 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
         };
     }, [step, selectedDate, selectedService]);
 
+    useEffect(() => {
+        const digits = customer.customer_phone.replace(/\D/g, '');
+
+        if (step !== 'details' || digits.length < 7) {
+            setLoyaltyInfo(null);
+            return undefined;
+        }
+
+        let isCancelled = false;
+        const timeoutId = setTimeout(() => {
+            apiGet(`/api/v1/loyalty/check?phone=${encodeURIComponent(customer.customer_phone)}`)
+                .then((payload) => {
+                    if (!isCancelled) {
+                        setLoyaltyInfo(payload.data);
+                    }
+                })
+                .catch(() => {
+                    if (!isCancelled) {
+                        setLoyaltyInfo(null);
+                    }
+                });
+        }, 400);
+
+        return () => {
+            isCancelled = true;
+            clearTimeout(timeoutId);
+        };
+    }, [customer.customer_phone, step]);
+
     const goToSchedule = () => {
         if (!selectedDate) {
             const firstOpenDay = days.find(isOpenDay);
@@ -257,12 +288,29 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
         setSlots([]);
         setWeekStart(0);
         setConfirmedBooking(null);
+        setLoyaltyInfo(null);
         setErrorMessage('');
         setCustomer({ customer_name: '', customer_phone: '', customer_email: '', notes: '' });
     };
 
     const dateSummary = selectedDate ? formatLongDate(selectedDate) : copy.placeholder;
     const timeSummary = selectedTime ?? copy.placeholder;
+    const numericServicePrice = selectedService
+        ? Number(String(selectedService.price).replace(/[^0-9.]/g, ''))
+        : 0;
+    const currencyPrefix = selectedService
+        ? String(selectedService.price).replace(/[0-9.,\s]+/g, '') || 'S/'
+        : 'S/';
+    const activeDiscountPercent = loyaltyInfo?.qualifies_for_discount ? loyaltyInfo.discount_percent : 0;
+    const discountedPrice =
+        activeDiscountPercent > 0 && numericServicePrice > 0
+            ? (numericServicePrice * (1 - activeDiscountPercent / 100)).toFixed(2).replace(/\.00$/, '')
+            : null;
+    const totalSummary = selectedService
+        ? discountedPrice
+            ? `${currencyPrefix} ${discountedPrice} (-${activeDiscountPercent}%) · ${selectedService.duration.toLowerCase()}`
+            : `${selectedService.price} · ${selectedService.duration.toLowerCase()}`
+        : copy.placeholder;
 
     return (
         <section
@@ -309,11 +357,7 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
                                     <SummaryRow
                                         icon={Wallet}
                                         label="Total"
-                                        value={
-                                            selectedService
-                                                ? `${selectedService.price} · ${selectedService.duration.toLowerCase()}`
-                                                : copy.placeholder
-                                        }
+                                        value={totalSummary}
                                         isPlaceholder={!selectedService}
                                     />
                                 </div>
@@ -571,6 +615,21 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
                                                 className={inputClass}
                                             />
                                         </label>
+                                        {loyaltyInfo?.qualifies_for_discount && (
+                                            <div className={`flex items-start gap-3 border border-copper/40 bg-copper/10 px-4 py-3 text-[13px] text-cream ${controlShape}`}>
+                                                <Sparkles className="mt-0.5 size-4 shrink-0 text-copper" aria-hidden="true" />
+                                                <div className="grid gap-0.5">
+                                                    <span className="font-medium">
+                                                        {loyaltyInfo.reason} · {loyaltyInfo.discount_percent}% de descuento aplicado
+                                                    </span>
+                                                    <span className="text-[12px] text-stone-muted">
+                                                        {loyaltyInfo.completed_visits > 0
+                                                            ? `Gracias por tus ${loyaltyInfo.completed_visits} visitas completadas.`
+                                                            : 'Beneficio exclusivo activo en tu perfil.'}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        )}
                                         <label className="grid gap-2">
                                             <span className="font-sans text-[12px] font-medium tracking-[0.05em] text-stone-muted uppercase">
                                                 {copy.emailLabel}
@@ -629,6 +688,12 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
                                     <span className={`mt-5 border border-cream/20 px-3 py-1.5 font-sans text-[12px] font-medium tracking-[0.05em] text-copper ${isSalon ? 'rounded-full' : ''}`}>
                                         {copy.numberPrefix} {confirmedBooking.id}
                                     </span>
+                                    {confirmedBooking.discount_percent > 0 && (
+                                        <span className="mt-3 text-[12px] text-copper">
+                                            {confirmedBooking.discount_reason} (-{confirmedBooking.discount_percent}%):{' '}
+                                            {currencyPrefix} {Number(confirmedBooking.final_price).toFixed(2)}
+                                        </span>
+                                    )}
                                     <button type="button" onClick={restartBooking} className={`mt-8 ${ghostButtonClass}`}>
                                         {copy.restartLabel}
                                     </button>

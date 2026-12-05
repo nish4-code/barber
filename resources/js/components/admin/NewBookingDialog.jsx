@@ -56,6 +56,8 @@ export function NewBookingDialog({
         customer_email: '',
         status: 'confirmed',
         notes: '',
+        discount_percent: '',
+        discount_reason: '',
     });
     const [isSaving, setIsSaving] = useState(false);
 
@@ -78,6 +80,8 @@ export function NewBookingDialog({
                 customer_email: '',
                 status: 'confirmed',
                 notes: '',
+                discount_percent: '',
+                discount_reason: '',
             });
         }
     }, [open, initialDate, initialTime, services]);
@@ -112,6 +116,8 @@ export function NewBookingDialog({
                 customer_email: form.customer_email || null,
                 status: form.status,
                 notes: form.notes || null,
+                discount_percent: form.discount_percent === '' ? null : Number(form.discount_percent),
+                discount_reason: form.discount_reason || null,
             });
             toast.success('Cita registrada correctamente.');
             onOpenChange(false);
@@ -214,6 +220,32 @@ export function NewBookingDialog({
                                 placeholder="cliente@correo.com"
                                 value={form.customer_email}
                                 onChange={(event) => updateField('customer_email')(event.target.value)}
+                            />
+                        </FormField>
+
+                        <FormField
+                            id="manual-discount"
+                            label="Descuento % (opcional)"
+                            hint="Déjalo vacío para aplicar automáticamente si es frecuente o VIP."
+                        >
+                            <Input
+                                id="manual-discount"
+                                type="number"
+                                min={0}
+                                max={100}
+                                placeholder="Auto (ej. 10)"
+                                value={form.discount_percent}
+                                onChange={(event) => updateField('discount_percent')(event.target.value)}
+                            />
+                        </FormField>
+
+                        <FormField id="manual-discount-reason" label="Motivo del descuento">
+                            <Input
+                                id="manual-discount-reason"
+                                type="text"
+                                placeholder="Ej. Cliente frecuente, cumpleaños..."
+                                value={form.discount_reason}
+                                onChange={(event) => updateField('discount_reason')(event.target.value)}
                             />
                         </FormField>
 

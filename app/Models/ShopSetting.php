@@ -12,11 +12,20 @@ use Illuminate\Database\Eloquent\Model;
     'address_line_one', 'address_line_two', 'phone', 'email', 'instagram',
     'intro', 'ambience', 'space', 'hero_image_path', 'ambience_image_path',
     'space_image_path', 'meta_title', 'meta_description', 'copyright_year',
-    'slot_interval_minutes',
+    'slot_interval_minutes', 'loyalty_visits_threshold', 'loyalty_discount_percent',
 ])]
 class ShopSetting extends Model
 {
     use HasFactory;
+
+    protected function casts(): array
+    {
+        return [
+            'slot_interval_minutes' => 'integer',
+            'loyalty_visits_threshold' => 'integer',
+            'loyalty_discount_percent' => 'integer',
+        ];
+    }
 
     public static function current(): self
     {

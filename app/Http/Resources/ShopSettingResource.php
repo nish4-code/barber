@@ -15,7 +15,7 @@ class ShopSettingResource extends JsonResource
             'address_line_one', 'address_line_two', 'phone', 'email', 'instagram',
             'intro', 'ambience', 'space', 'hero_image_path', 'ambience_image_path',
             'space_image_path', 'meta_title', 'meta_description', 'copyright_year',
-            'slot_interval_minutes',
+            'slot_interval_minutes', 'loyalty_visits_threshold', 'loyalty_discount_percent',
         ]);
     }
 }

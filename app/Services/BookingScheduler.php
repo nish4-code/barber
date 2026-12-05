@@ -11,11 +11,14 @@ use Illuminate\Validation\ValidationException;
 
 class BookingScheduler
 {
-    public function __construct(private AvailabilityService $availability) {}
+    public function __construct(
+        private AvailabilityService $availability,
+        private CustomerLoyaltyService $loyalty,
+    ) {}
 
-    public function schedule(Service $service, CarbonImmutable $startsAt, array $customer): Booking
+    public function schedule(Service $service, CarbonImmutable $startsAt, array $customerData): Booking
     {
-        return DB::transaction(function () use ($service, $startsAt, $customer) {
+        return DB::transaction(function () use ($service, $startsAt, $customerData) {
             Booking::query()
                 ->blockingSlots()
                 ->whereDate('starts_at', $startsAt->toDateString())
@@ -28,15 +31,30 @@ class BookingScheduler
                 ]);
             }
 
+            $customer = $this->loyalty->findOrCreateFromBooking(
+                $customerData['customer_name'],
+                $customerData['customer_phone'],
+                $customerData['customer_email'] ?? null,
+            );
+
+            $evaluation = $this->loyalty->evaluateByPhone($customerData['customer_phone']);
+            $pricing = $this->loyalty->calculatePricing(
+                (float) $service->price,
+                $evaluation['qualifies_for_discount'] ? $evaluation['discount_percent'] : 0,
+                $evaluation['reason'],
+            );
+
             return Booking::query()->create([
                 'service_id' => $service->id,
-                'customer_name' => $customer['customer_name'],
-                'customer_phone' => $customer['customer_phone'],
-                'customer_email' => $customer['customer_email'] ?? null,
-                'notes' => $customer['notes'] ?? null,
+                'customer_id' => $customer->id,
+                'customer_name' => $customerData['customer_name'],
+                'customer_phone' => $customerData['customer_phone'],
+                'customer_email' => $customerData['customer_email'] ?? null,
+                'notes' => $customerData['notes'] ?? null,
                 'starts_at' => $startsAt,
                 'ends_at' => $startsAt->addMinutes($service->duration_minutes),
                 'status' => BookingStatus::Pending,
+                ...$pricing,
             ]);
         });
     }

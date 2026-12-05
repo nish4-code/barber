@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\LandingPageController;
+use App\Http\Controllers\LoyaltyCheckController;
 use App\Http\Controllers\StorageMediaController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,7 @@ Route::get('/admin/{any?}', fn () => view('admin'))->where('any', '.*')->name('a
 
 Route::prefix('api/v1')->group(function () {
     Route::get('availability', AvailabilityController::class)->name('availability');
+    Route::get('loyalty/check', LoyaltyCheckController::class)->middleware('throttle:30,1')->name('loyalty.check');
     Route::post('bookings', [BookingController::class, 'store'])->middleware('throttle:10,1')->name('bookings.store');
 
     Route::post('admin/login', [AdminAuthController::class, 'login'])->middleware('throttle:10,1')->name('admin.login');
@@ -46,5 +48,6 @@ Route::prefix('api/v1')->group(function () {
         Route::apiResource('testimonials', Admin\TestimonialController::class)->except('show');
         Route::apiResource('portfolio-items', Admin\PortfolioItemController::class)->except('show');
         Route::apiResource('bookings', Admin\BookingController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::apiResource('customers', Admin\CustomerController::class)->only(['index', 'show', 'update']);
     });
 });
