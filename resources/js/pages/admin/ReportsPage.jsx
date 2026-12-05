@@ -124,8 +124,8 @@ export function ReportsPage() {
     const highlights = report.highlights;
 
     return (
-        <div className="grid gap-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="grid min-w-0 gap-6">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div className="grid gap-1">
                     <h2 className="text-xl font-semibold tracking-tight">Reportes del negocio</h2>
                     <p className="text-muted-foreground text-sm">
@@ -134,8 +134,8 @@ export function ReportsPage() {
                     </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center gap-1 rounded-lg border p-1">
+                <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+                    <div className="col-span-2 grid grid-cols-3 gap-1 rounded-lg border p-1 sm:flex sm:w-auto">
                         {presets.map((preset) => (
                             <Button
                                 key={preset.days}
@@ -152,7 +152,7 @@ export function ReportsPage() {
                     <Input
                         type="date"
                         aria-label="Fecha desde"
-                        className="h-9 w-[142px]"
+                        className="h-9 w-full sm:w-[142px]"
                         value={range.from}
                         onChange={(event) => {
                             setActivePreset(null);
@@ -162,14 +162,14 @@ export function ReportsPage() {
                     <Input
                         type="date"
                         aria-label="Fecha hasta"
-                        className="h-9 w-[142px]"
+                        className="h-9 w-full sm:w-[142px]"
                         value={range.to}
                         onChange={(event) => {
                             setActivePreset(null);
                             setRange((previous) => ({ ...previous, to: event.target.value }));
                         }}
                     />
-                    <Button asChild>
+                    <Button asChild className="col-span-2 w-full sm:w-auto">
                         <a href={pdfUrl}>
                             <FileDown className="size-4" />
                             Descargar PDF
@@ -266,7 +266,7 @@ export function ReportsPage() {
 
                             return (
                                 <div key={service.name} className="grid gap-1.5">
-                                    <div className="flex items-baseline justify-between gap-2 text-sm">
+                                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-sm">
                                         <span className="font-medium">{service.name}</span>
                                         <span className="text-muted-foreground text-xs tabular-nums">
                                             {service.bookings} citas ({share}%) ·{' '}
@@ -287,7 +287,7 @@ export function ReportsPage() {
                     </CardHeader>
                     <CardContent className="grid gap-3">
                         {report.by_weekday.map((item) => (
-                            <div key={item.day_of_week} className="grid grid-cols-[90px_1fr_54px] items-center gap-3 text-sm">
+                            <div key={item.day_of_week} className="grid grid-cols-[76px_1fr_52px] items-center gap-2 text-sm sm:grid-cols-[90px_1fr_54px] sm:gap-3">
                                 <span className="font-medium">{weekdayNames[item.day_of_week]}</span>
                                 <Progress value={(item.bookings / maxWeekdayBookings) * 100} />
                                 <span className="text-muted-foreground text-right text-xs tabular-nums">
@@ -299,14 +299,15 @@ export function ReportsPage() {
                 </Card>
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-[0.9fr_1.4fr]">
-                <Card>
+            <div className="grid min-w-0 gap-4 lg:grid-cols-[0.9fr_1.4fr]">
+                <Card className="min-w-0">
                     <CardHeader>
                         <CardTitle className="text-base">Clientes más frecuentes</CardTitle>
                         <CardDescription>Tus mejores clientes en el periodo.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Table>
+                        <div className="overflow-x-auto">
+                            <Table>
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Cliente</TableHead>
@@ -337,17 +338,18 @@ export function ReportsPage() {
                                     </TableRow>
                                 ))}
                             </TableBody>
-                        </Table>
+                            </Table>
+                        </div>
                     </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="min-w-0">
                     <CardHeader>
                         <CardTitle className="text-base">Últimas citas del periodo</CardTitle>
                         <CardDescription>Vista resumida de las citas registradas.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div className="max-h-80 overflow-y-auto">
+                        <div className="max-h-80 overflow-x-auto overflow-y-auto">
                             <Table>
                                 <TableHeader>
                                     <TableRow>
