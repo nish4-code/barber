@@ -123,103 +123,108 @@ export function AdminSearch({ sections, onNavigate }) {
             )}
 
             {isOpen && trimmedQuery !== '' && (
-                <div className="bg-popover text-popover-foreground absolute inset-x-0 top-full z-50 mt-2 max-h-96 overflow-y-auto rounded-lg border p-2 shadow-lg">
+                <div className="bg-popover text-popover-foreground fixed inset-x-3 top-16 z-50 max-h-[70vh] overflow-y-auto rounded-xl border p-3 shadow-xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:max-h-96 sm:w-[420px]">
                     {isLoading && (
-                        <div className="text-muted-foreground flex items-center gap-2 px-3 py-4 text-xs">
-                            <LoaderCircle className="size-3.5 animate-spin" />
+                        <div className="text-muted-foreground flex items-center gap-2.5 px-3 py-5 text-sm">
+                            <LoaderCircle className="size-4 animate-spin" />
                             <span>Buscando...</span>
                         </div>
                     )}
 
                     {!isLoading && !hasAnyResults && (
-                        <p className="text-muted-foreground px-3 py-4 text-center text-xs">
+                        <p className="text-muted-foreground px-3 py-6 text-center text-sm">
                             Sin resultados para "{trimmedQuery}".
                         </p>
                     )}
 
-                    {matchingSections.length > 0 && (
-                        <div className="mb-2">
-                            <span className="text-muted-foreground block px-2 py-1 text-[11px] font-medium">
-                                Secciones
-                            </span>
-                            {matchingSections.map((section) => (
-                                <button
-                                    key={section.id}
-                                    type="button"
-                                    onClick={() => selectTarget(section.id)}
-                                    className="hover:bg-accent flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-2 text-left text-sm"
-                                >
-                                    <span className="flex items-center gap-2">
-                                        <section.icon className="text-muted-foreground size-4" />
-                                        <span>{section.label}</span>
-                                    </span>
-                                    <ArrowRight className="text-muted-foreground size-3.5" />
-                                </button>
-                            ))}
-                        </div>
-                    )}
+                    <div className="grid gap-3">
+                        {matchingSections.length > 0 && (
+                            <div className="grid gap-1">
+                                <span className="text-muted-foreground block px-2.5 pb-1 text-[11px] font-semibold tracking-wide uppercase">
+                                    Secciones
+                                </span>
+                                {matchingSections.map((section) => (
+                                    <button
+                                        key={section.id}
+                                        type="button"
+                                        onClick={() => selectTarget(section.id)}
+                                        className="hover:bg-accent flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2.5 text-left text-sm transition-colors"
+                                    >
+                                        <span className="flex min-w-0 items-center gap-2.5">
+                                            <section.icon className="text-muted-foreground size-4 shrink-0" />
+                                            <span className="truncate font-medium">{section.label}</span>
+                                        </span>
+                                        <ArrowRight className="text-muted-foreground size-3.5 shrink-0" />
+                                    </button>
+                                ))}
+                            </div>
+                        )}
 
-                    {results.bookings.length > 0 && (
-                        <div className="mb-2">
-                            <span className="text-muted-foreground block px-2 py-1 text-[11px] font-medium">
-                                Reservas
-                            </span>
-                            {results.bookings.map((booking) => (
-                                <button
-                                    key={booking.id}
-                                    type="button"
-                                    onClick={() => selectTarget('bookings')}
-                                    className="hover:bg-accent flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-2 text-left"
-                                >
-                                    <div className="flex min-w-0 items-center gap-2">
-                                        <CalendarDays className="text-primary size-4 shrink-0" />
-                                        <div className="min-w-0">
-                                            <span className="block truncate text-sm font-medium">
-                                                {booking.customer_name}
-                                            </span>
-                                            <span className="text-muted-foreground block truncate text-xs">
-                                                {booking.service_name} · {formatDateTime(booking.starts_at)}
-                                            </span>
+                        {results.bookings.length > 0 && (
+                            <div className="grid gap-1">
+                                <span className="text-muted-foreground block px-2.5 pb-1 text-[11px] font-semibold tracking-wide uppercase">
+                                    Reservas
+                                </span>
+                                {results.bookings.map((booking) => (
+                                    <button
+                                        key={booking.id}
+                                        type="button"
+                                        onClick={() => selectTarget('bookings')}
+                                        className="hover:bg-accent flex w-full cursor-pointer items-start justify-between gap-3 rounded-lg px-2.5 py-2.5 text-left transition-colors"
+                                    >
+                                        <div className="flex min-w-0 items-start gap-2.5">
+                                            <CalendarDays className="text-primary mt-0.5 size-4 shrink-0" />
+                                            <div className="grid min-w-0 gap-0.5">
+                                                <span className="truncate text-sm font-medium">
+                                                    {booking.customer_name}
+                                                </span>
+                                                <span className="text-muted-foreground truncate text-xs">
+                                                    {booking.service_name} · {formatDateTime(booking.starts_at)}
+                                                </span>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <Badge variant={booking.status === 'confirmed' ? 'default' : 'secondary'}>
-                                        {bookingStatusLabels[booking.status]}
-                                    </Badge>
-                                </button>
-                            ))}
-                        </div>
-                    )}
+                                        <Badge
+                                            variant={booking.status === 'confirmed' ? 'default' : 'secondary'}
+                                            className="shrink-0"
+                                        >
+                                            {bookingStatusLabels[booking.status]}
+                                        </Badge>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
 
-                    {results.services.length > 0 && (
-                        <div>
-                            <span className="text-muted-foreground block px-2 py-1 text-[11px] font-medium">
-                                Servicios
-                            </span>
-                            {results.services.map((service) => (
-                                <button
-                                    key={service.id}
-                                    type="button"
-                                    onClick={() => selectTarget('services')}
-                                    className="hover:bg-accent flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-2 text-left"
-                                >
-                                    <div className="flex min-w-0 items-center gap-2">
-                                        <Scissors className="text-primary size-4 shrink-0" />
-                                        <div className="min-w-0">
-                                            <span className="block truncate text-sm font-medium">
-                                                {service.name}
-                                            </span>
-                                            <span className="text-muted-foreground block truncate text-xs">
-                                                {service.duration_minutes} min
-                                            </span>
+                        {results.services.length > 0 && (
+                            <div className="grid gap-1">
+                                <span className="text-muted-foreground block px-2.5 pb-1 text-[11px] font-semibold tracking-wide uppercase">
+                                    Servicios
+                                </span>
+                                {results.services.map((service) => (
+                                    <button
+                                        key={service.id}
+                                        type="button"
+                                        onClick={() => selectTarget('services')}
+                                        className="hover:bg-accent flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2.5 text-left transition-colors"
+                                    >
+                                        <div className="flex min-w-0 items-center gap-2.5">
+                                            <Scissors className="text-primary size-4 shrink-0" />
+                                            <div className="grid min-w-0 gap-0.5">
+                                                <span className="truncate text-sm font-medium">
+                                                    {service.name}
+                                                </span>
+                                                <span className="text-muted-foreground truncate text-xs">
+                                                    {service.duration_minutes} min
+                                                </span>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <span className="shrink-0 text-xs font-medium tabular-nums">
-                                        {formatMoney(service.price, service.currency_symbol)}
-                                    </span>
-                                </button>
-                            ))}
-                        </div>
-                    )}
+                                        <span className="shrink-0 text-xs font-semibold tabular-nums">
+                                            {formatMoney(service.price, service.currency_symbol)}
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </div>
             )}
         </div>
