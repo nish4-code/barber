@@ -52,6 +52,10 @@ const settingsSections = {
         { name: 'instagram', label: 'Instagram' },
         { name: 'slot_interval_minutes', label: 'Intervalo entre citas (minutos)', type: 'number' },
     ],
+    loyalty: [
+        { name: 'loyalty_visits_threshold', label: 'Visitas completadas para ser Cliente frecuente', type: 'number' },
+        { name: 'loyalty_discount_percent', label: 'Descuento automático para frecuentes y VIP (%)', type: 'number' },
+    ],
 };
 
 const defaultDesignImages = {
@@ -176,6 +180,8 @@ function LandingSettingsCard() {
             const payload = await apiPut('/api/v1/admin/settings', {
                 ...settings,
                 slot_interval_minutes: Number(settings.slot_interval_minutes),
+                loyalty_visits_threshold: Number(settings.loyalty_visits_threshold ?? 5),
+                loyalty_discount_percent: Number(settings.loyalty_discount_percent ?? 10),
             });
             setSettings(payload.data);
             toast.success('Contenido guardado.');
@@ -212,6 +218,7 @@ function LandingSettingsCard() {
                                 <TabsTrigger value="brand">Marca</TabsTrigger>
                                 <TabsTrigger value="texts">Textos</TabsTrigger>
                                 <TabsTrigger value="contact">Contacto y horarios</TabsTrigger>
+                                <TabsTrigger value="loyalty">Fidelización</TabsTrigger>
                                 <TabsTrigger value="images">Imágenes</TabsTrigger>
                             </TabsList>
                         </div>
@@ -223,6 +230,9 @@ function LandingSettingsCard() {
                         </TabsContent>
                         <TabsContent value="contact">
                             <SettingsFields fields={settingsSections.contact} values={settings} onChange={updateSetting} />
+                        </TabsContent>
+                        <TabsContent value="loyalty">
+                            <SettingsFields fields={settingsSections.loyalty} values={settings} onChange={updateSetting} />
                         </TabsContent>
                         <TabsContent value="images">
                             <div className="grid gap-6 md:grid-cols-3">

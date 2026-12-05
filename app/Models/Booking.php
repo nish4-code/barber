@@ -10,8 +10,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'service_id', 'customer_name', 'customer_phone', 'customer_email',
+    'service_id', 'customer_id', 'customer_name', 'customer_phone', 'customer_email',
     'starts_at', 'ends_at', 'status', 'notes',
+    'original_price', 'discount_percent', 'discount_amount', 'final_price', 'discount_reason',
 ])]
 class Booking extends Model
 {
@@ -23,12 +24,21 @@ class Booking extends Model
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'status' => BookingStatus::class,
+            'original_price' => 'decimal:2',
+            'discount_percent' => 'integer',
+            'discount_amount' => 'decimal:2',
+            'final_price' => 'decimal:2',
         ];
     }
 
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
     }
 
     public function scopeBlockingSlots(Builder $query): Builder

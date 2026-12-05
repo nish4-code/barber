@@ -71,7 +71,7 @@ class ReportController extends Controller
                         $booking->customer_phone,
                         $booking->customer_email,
                         $booking->service->name,
-                        $booking->service->price,
+                        $booking->final_price ?? $booking->service->price,
                         $booking->status->value,
                         $booking->notes,
                     ]);

@@ -67,7 +67,7 @@ class DashboardReport
                     'customer_name' => $booking->customer_name,
                     'customer_phone' => $booking->customer_phone,
                     'service_name' => $booking->service->name,
-                    'price' => (float) $booking->service->price,
+                    'price' => (float) ($booking->final_price ?? $booking->service->price),
                     'starts_at' => $booking->starts_at->toIso8601String(),
                     'status' => $booking->status->value,
                     'notes' => $booking->notes,
@@ -128,7 +128,7 @@ class DashboardReport
     {
         $active = $bookings->filter(fn (Booking $booking) => $this->isActive($booking));
         $revenueBookings = $bookings->filter(fn (Booking $booking) => $this->isRevenue($booking));
-        $revenue = round((float) $revenueBookings->sum(fn (Booking $booking) => (float) $booking->service->price), 2);
+        $revenue = round((float) $revenueBookings->sum(fn (Booking $booking) => (float) ($booking->final_price ?? $booking->service->price)), 2);
         $cancelled = $bookings->count() - $active->count();
 
         return [
@@ -162,7 +162,7 @@ class DashboardReport
                 'bookings' => $dayBookings->filter(fn (Booking $booking) => $this->isActive($booking))->count(),
                 'revenue' => round((float) $dayBookings
                     ->filter(fn (Booking $booking) => $this->isRevenue($booking))
-                    ->sum(fn (Booking $booking) => (float) $booking->service->price), 2),
+                    ->sum(fn (Booking $booking) => (float) ($booking->final_price ?? $booking->service->price)), 2),
             ];
         })->all();
     }
@@ -177,7 +177,7 @@ class DashboardReport
                 'bookings' => $group->count(),
                 'revenue' => round((float) $group
                     ->filter(fn (Booking $booking) => $this->isRevenue($booking))
-                    ->sum(fn (Booking $booking) => (float) $booking->service->price), 2),
+                    ->sum(fn (Booking $booking) => (float) ($booking->final_price ?? $booking->service->price)), 2),
             ])
             ->sortByDesc('bookings')
             ->take(5)
@@ -229,7 +229,7 @@ class DashboardReport
                 'visits' => $group->count(),
                 'spent' => round((float) $group
                     ->filter(fn (Booking $booking) => $this->isRevenue($booking))
-                    ->sum(fn (Booking $booking) => (float) $booking->service->price), 2),
+                    ->sum(fn (Booking $booking) => (float) ($booking->final_price ?? $booking->service->price)), 2),
             ])
             ->sortByDesc('visits')
             ->take(5)

@@ -169,6 +169,8 @@ export function BookingsPage() {
     const [notesDraft, setNotesDraft] = useState('');
     const [dateDraft, setDateDraft] = useState('');
     const [timeDraft, setTimeDraft] = useState('');
+    const [discountPercentDraft, setDiscountPercentDraft] = useState('0');
+    const [discountReasonDraft, setDiscountReasonDraft] = useState('');
     const [notifyEmailDraft, setNotifyEmailDraft] = useState(false);
     const [isSavingDetails, setIsSavingDetails] = useState(false);
     const [isNewOpen, setIsNewOpen] = useState(false);
@@ -297,6 +299,8 @@ export function BookingsPage() {
         setNotesDraft(booking.notes ?? '');
         setDateDraft(formatInputDate(booking.starts_at));
         setTimeDraft(formatTimePart(booking.starts_at));
+        setDiscountPercentDraft(String(booking.discount_percent ?? 0));
+        setDiscountReasonDraft(booking.discount_reason ?? '');
         setNotifyEmailDraft(false);
     };
 
@@ -313,6 +317,8 @@ export function BookingsPage() {
                 notes: notesDraft || null,
                 date: dateDraft,
                 time: timeDraft,
+                discount_percent: Number(discountPercentDraft || 0),
+                discount_reason: discountReasonDraft || null,
                 notify_email: notifyEmailDraft,
             });
             toast.success(
@@ -549,9 +555,25 @@ export function BookingsPage() {
                                                     {getInitials(booking.customer_name)}
                                                 </span>
                                                 <div className="grid gap-0.5">
-                                                    <span className="font-medium leading-tight">
-                                                        {booking.customer_name}
-                                                    </span>
+                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                        <span className="font-medium leading-tight">
+                                                            {booking.customer_name}
+                                                        </span>
+                                                        {booking.is_vip_customer && (
+                                                            <Badge className="h-4 px-1.5 text-[10px]">VIP</Badge>
+                                                        )}
+                                                        {booking.is_frequent_customer && (
+                                                            <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">
+                                                                Frecuente · {booking.customer_visits_count}
+                                                            </Badge>
+                                                        )}
+                                                        {!booking.is_frequent_customer && booking.customer_visits_count > 0 && (
+                                                            <span className="text-muted-foreground text-[11px]">
+                                                                ({booking.customer_visits_count}{' '}
+                                                                {booking.customer_visits_count === 1 ? 'visita' : 'visitas'})
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                     <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs">
                                                         <Phone className="size-3" />
                                                         {booking.customer_phone}
@@ -563,9 +585,25 @@ export function BookingsPage() {
                                             <div className="grid gap-0.5">
                                                 <span className="font-medium">{booking.service_name}</span>
                                                 {booking.service_price !== undefined && (
-                                                    <span className="text-muted-foreground text-xs tabular-nums">
-                                                        {formatMoney(booking.service_price)}
-                                                    </span>
+                                                    <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
+                                                        {booking.discount_percent > 0 ? (
+                                                            <>
+                                                                <span className="text-muted-foreground line-through">
+                                                                    {formatMoney(booking.original_price ?? booking.service_price)}
+                                                                </span>
+                                                                <span className="text-foreground font-medium">
+                                                                    {formatMoney(booking.final_price)}
+                                                                </span>
+                                                                <Badge variant="outline" className="h-4 px-1 text-[10px]">
+                                                                    -{booking.discount_percent}%
+                                                                </Badge>
+                                                            </>
+                                                        ) : (
+                                                            <span className="text-muted-foreground">
+                                                                {formatMoney(booking.final_price ?? booking.service_price)}
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                 )}
                                             </div>
                                         </TableCell>
@@ -821,6 +859,31 @@ export function BookingsPage() {
                                         type="time"
                                         value={timeDraft}
                                         onChange={(event) => setTimeDraft(event.target.value)}
+                                    />
+                                </div>
+                                <div className="grid gap-1.5">
+                                    <label htmlFor="booking-discount-percent" className="text-xs font-medium">
+                                        Descuento (%)
+                                    </label>
+                                    <Input
+                                        id="booking-discount-percent"
+                                        type="number"
+                                        min={0}
+                                        max={100}
+                                        value={discountPercentDraft}
+                                        onChange={(event) => setDiscountPercentDraft(event.target.value)}
+                                    />
+                                </div>
+                                <div className="grid gap-1.5">
+                                    <label htmlFor="booking-discount-reason" className="text-xs font-medium">
+                                        Motivo del descuento
+                                    </label>
+                                    <Input
+                                        id="booking-discount-reason"
+                                        type="text"
+                                        placeholder="Ej. Cliente frecuente, cortesía..."
+                                        value={discountReasonDraft}
+                                        onChange={(event) => setDiscountReasonDraft(event.target.value)}
                                     />
                                 </div>
                             </div>

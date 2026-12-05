@@ -41,6 +41,8 @@ class UpdateShopSettings extends FormRequest
             'meta_description' => ['required', 'string', 'max:255'],
             'copyright_year' => ['required', 'digits:4'],
             'slot_interval_minutes' => ['required', 'integer', 'min:5', 'max:240'],
+            'loyalty_visits_threshold' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'loyalty_discount_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
         ];
     }
 }

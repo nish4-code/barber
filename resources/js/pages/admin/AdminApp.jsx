@@ -14,6 +14,7 @@ import {
     Scissors,
     Sun,
     UserCog,
+    Users,
 } from 'lucide-react';
 import { AdminNotifications } from '@/components/admin/AdminNotifications';
 import { AdminSearch } from '@/components/admin/AdminSearch';
@@ -48,6 +49,7 @@ import { apiGet, apiPost } from '@/lib/api';
 import { BookingsPage } from '@/pages/admin/BookingsPage';
 import { CalendarPage } from '@/pages/admin/CalendarPage';
 import { ContentPage } from '@/pages/admin/ContentPage';
+import { CustomersPage } from '@/pages/admin/CustomersPage';
 import { DashboardPage } from '@/pages/admin/DashboardPage';
 import { HoursPage } from '@/pages/admin/HoursPage';
 import { LoginPage } from '@/pages/admin/LoginPage';
@@ -64,6 +66,7 @@ const sidebarGroups = [
             { id: 'dashboard', path: '/admin/resumen', label: 'Resumen', icon: LayoutDashboard, component: DashboardPage },
             { id: 'calendar', path: '/admin/calendario', label: 'Calendario', icon: CalendarRange, component: CalendarPage },
             { id: 'bookings', path: '/admin/reservas', label: 'Reservas', icon: CalendarDays, component: BookingsPage },
+            { id: 'customers', path: '/admin/clientes', label: 'Clientes', icon: Users, component: CustomersPage },
             { id: 'reports', path: '/admin/reportes', label: 'Reportes', icon: FileBarChart2, component: ReportsPage },
         ],
     },
