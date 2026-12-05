@@ -8,6 +8,7 @@ use App\Models\PortfolioItem;
 use App\Models\Service;
 use App\Models\ShopSetting;
 use App\Models\Testimonial;
+use App\Models\User;
 use App\Services\LandingPageContent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -129,5 +130,22 @@ class LandingPageTest extends TestCase
 
         $this->get('/media/landing/missing.txt')
             ->assertNotFound();
+    }
+
+    public function test_admin_can_reorder_collection_items(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $first = PortfolioItem::factory()->create(['title' => 'Primero', 'sort_order' => 1]);
+        $second = PortfolioItem::factory()->create(['title' => 'Segundo', 'sort_order' => 2]);
+
+        $this->actingAs($admin)
+            ->postJson('/api/v1/admin/reorder', [
+                'resource' => 'portfolio-items',
+                'ids' => [$second->id, $first->id],
+            ])
+            ->assertNoContent();
+
+        $this->assertSame(1, $second->fresh()->sort_order);
+        $this->assertSame(2, $first->fresh()->sort_order);
     }
 }

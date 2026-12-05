@@ -76,20 +76,17 @@ const imageFields = [
 const ambienceFields = [
     { name: 'title', label: 'Título', type: 'text' },
     { name: 'subtitle', label: 'Subtítulo', type: 'text' },
-    { name: 'sort_order', label: 'Posición en la web', type: 'number', hint: 'Número menor aparece primero (ej. 1, 2, 3).' },
 ];
 
 const navLinkFields = [
     { name: 'label', label: 'Texto', type: 'text' },
     { name: 'href', label: 'Destino (ancla o URL)', type: 'text' },
-    { name: 'sort_order', label: 'Posición en la web', type: 'number', hint: 'Número menor aparece primero (ej. 1, 2, 3).' },
     { name: 'is_active', label: 'Visible', type: 'switch' },
 ];
 
 const testimonialFields = [
     { name: 'quote', label: 'Cita', type: 'textarea' },
     { name: 'author_label', label: 'Autor', type: 'text' },
-    { name: 'sort_order', label: 'Posición en la web', type: 'number', hint: 'Número menor aparece primero (ej. 1, 2, 3).' },
     { name: 'is_active', label: 'Visible', type: 'switch' },
 ];
 
@@ -97,7 +94,6 @@ const portfolioFields = [
     { name: 'title', label: 'Título del trabajo', type: 'text' },
     { name: 'category', label: 'Categoría', type: 'text' },
     { name: 'image_path', label: 'Fotografía', type: 'image', fullWidth: true },
-    { name: 'sort_order', label: 'Posición en la web', type: 'number', hint: 'Número menor aparece primero (ej. 1, 2, 3).' },
     { name: 'is_active', label: 'Visible', type: 'switch' },
 ];
 
@@ -266,6 +262,7 @@ export function ContentPage() {
                         title="Trabajos y resultados"
                         description="Galería de resultados que aparece debajo de la introducción en la landing."
                         endpoint="/api/v1/admin/portfolio-items"
+                        reorderResource="portfolio-items"
                         itemLabel="Trabajo"
                         fields={portfolioFields}
                         columns={[
@@ -304,12 +301,12 @@ export function ContentPage() {
                         title="Puntos del ambiente"
                         description="Lista que aparece junto a la fotografía del ambiente."
                         endpoint="/api/v1/admin/ambience-points"
+                        reorderResource="ambience-points"
                         itemLabel="Punto"
                         fields={ambienceFields}
                         columns={[
                             { header: 'Título', render: (point) => <span className="font-medium">{point.title}</span> },
                             { header: 'Subtítulo', render: (point) => point.subtitle },
-                            { header: 'Orden', render: (point) => point.sort_order },
                         ]}
                         emptyValues={{ title: '', subtitle: '', sort_order: 0 }}
                     />
@@ -319,6 +316,7 @@ export function ContentPage() {
                         title="Enlaces del menú"
                         description="Navegación de la barra superior."
                         endpoint="/api/v1/admin/nav-links"
+                        reorderResource="nav-links"
                         itemLabel="Enlace"
                         fields={navLinkFields}
                         columns={[
@@ -341,6 +339,7 @@ export function ContentPage() {
                         title="Testimonios"
                         description="Se muestra el primero visible, según el orden."
                         endpoint="/api/v1/admin/testimonials"
+                        reorderResource="testimonials"
                         itemLabel="Testimonio"
                         fields={testimonialFields}
                         columns={[
