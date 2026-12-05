@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     Ban,
     CalendarDays,
@@ -161,7 +161,7 @@ const buildWhatsAppLink = (booking) => {
 };
 
 export function CalendarPage() {
-    const [viewMode, setViewMode] = useState('week');
+    const [viewMode, setViewMode] = useState(() => (window.innerWidth < 768 ? 'day' : 'week'));
     const [anchorDate, setAnchorDate] = useState(() => {
         const now = new Date();
         now.setHours(0, 0, 0, 0);
@@ -173,15 +173,21 @@ export function CalendarPage() {
     const [prefill, setPrefill] = useState({ date: '', time: '' });
     const [selectedBooking, setSelectedBooking] = useState(null);
     const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+    const scrollContainerRef = useRef(null);
+    const dayColumnRefs = useRef({});
+
+    const weekDays = useMemo(() => {
+        const monday = startOfWeekMonday(anchorDate);
+        return Array.from({ length: 7 }, (_, index) => addDays(monday, index));
+    }, [anchorDate]);
 
     const days = useMemo(() => {
         if (viewMode === 'day') {
             return [anchorDate];
         }
 
-        const monday = startOfWeekMonday(anchorDate);
-        return Array.from({ length: 7 }, (_, index) => addDays(monday, index));
-    }, [anchorDate, viewMode]);
+        return weekDays;
+    }, [anchorDate, viewMode, weekDays]);
 
     const fromKey = toDateKey(days[0]);
     const toKey = toDateKey(days[days.length - 1]);
@@ -206,6 +212,34 @@ export function CalendarPage() {
     useEffect(() => {
         loadCalendar();
     }, [loadCalendar]);
+
+    useEffect(() => {
+        if (viewMode !== 'week' || !calendarData) {
+            return;
+        }
+
+        const container = scrollContainerRef.current;
+
+        if (!container || container.scrollWidth <= container.clientWidth) {
+            return;
+        }
+
+        const targetKey = days.some((day) => toDateKey(day) === todayKey) ? todayKey : toDateKey(anchorDate);
+        const targetNode = dayColumnRefs.current[targetKey];
+
+        if (!targetNode) {
+            return;
+        }
+
+        const hourColumnWidth = 64;
+        const availableWidth = container.clientWidth - hourColumnWidth;
+        const centeredLeft = targetNode.offsetLeft - hourColumnWidth - Math.max(0, (availableWidth - targetNode.offsetWidth) / 2);
+
+        container.scrollTo({
+            left: Math.max(0, centeredLeft),
+            behavior: 'smooth',
+        });
+    }, [viewMode, calendarData, days, todayKey, anchorDate]);
 
     const { startHour, endHour, hoursList } = useMemo(() => {
         let minH = 9;
@@ -367,10 +401,44 @@ export function CalendarPage() {
                 </div>
             </div>
 
+            {viewMode === 'day' && (
+                <div className="bg-card grid grid-cols-7 gap-1 rounded-xl border p-1.5 shadow-sm">
+                    {weekDays.map((day) => {
+                        const key = toDateKey(day);
+                        const isSelected = key === toDateKey(anchorDate);
+                        const isToday = key === todayKey;
+
+                        return (
+                            <button
+                                key={key}
+                                type="button"
+                                onClick={() => setAnchorDate(day)}
+                                className={`flex cursor-pointer flex-col items-center gap-0.5 rounded-lg py-2 text-center transition-colors ${
+                                    isSelected
+                                        ? 'bg-primary text-primary-foreground'
+                                        : isToday
+                                          ? 'bg-primary/10 text-primary hover:bg-primary/15'
+                                          : 'text-foreground hover:bg-muted'
+                                }`}
+                            >
+                                <span
+                                    className={`text-[10px] font-medium uppercase ${
+                                        isSelected ? 'text-primary-foreground/80' : 'text-muted-foreground'
+                                    }`}
+                                >
+                                    {day.toLocaleDateString('es-PE', { weekday: 'short' }).replace('.', '')}
+                                </span>
+                                <span className="text-sm font-semibold tabular-nums">{day.getDate()}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+
             {calendarData === null ? (
                 <Skeleton className="h-[640px] w-full rounded-xl" />
             ) : (
-                <div className="bg-card overflow-x-auto rounded-xl border shadow-sm">
+                <div ref={scrollContainerRef} className="bg-card overflow-x-auto rounded-xl border shadow-sm">
                     <div className={viewMode === 'week' ? 'min-w-[820px]' : 'w-full'}>
                         <div
                             className="bg-muted/35 sticky top-0 z-20 grid border-b"
@@ -378,7 +446,7 @@ export function CalendarPage() {
                                 gridTemplateColumns: `64px repeat(${days.length}, minmax(0, 1fr))`,
                             }}
                         >
-                            <div className="text-muted-foreground flex items-center justify-center border-r py-3 text-[11px] font-medium">
+                            <div className="bg-card text-muted-foreground sticky left-0 z-30 flex items-center justify-center border-r py-3 text-[11px] font-medium">
                                 Hora
                             </div>
                             {days.map((day) => {
@@ -397,6 +465,11 @@ export function CalendarPage() {
                                 return (
                                     <div
                                         key={key}
+                                        ref={(node) => {
+                                            if (node) {
+                                                dayColumnRefs.current[key] = node;
+                                            }
+                                        }}
                                         className={`flex items-center justify-between gap-2 border-r px-3 py-2.5 last:border-r-0 ${
                                             isToday ? 'bg-primary/10' : ''
                                         }`}
@@ -448,7 +521,7 @@ export function CalendarPage() {
                                 height: `${totalGridHeight}px`,
                             }}
                         >
-                            <div className="bg-muted/15 relative border-r">
+                            <div className="bg-card sticky left-0 z-20 border-r">
                                 {hoursList.map((hour, index) => (
                                     <div
                                         key={hour}
