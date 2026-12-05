@@ -25,6 +25,7 @@ class StoreAdminBooking extends FormRequest
             'status' => ['nullable', Rule::enum(BookingStatus::class)],
             'notes' => ['nullable', 'string', 'max:500'],
             'discount_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'discount_amount' => ['nullable', 'numeric', 'min:0', 'max:10000'],
             'discount_reason' => ['nullable', 'string', 'max:120'],
         ];
     }

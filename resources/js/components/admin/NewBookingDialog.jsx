@@ -56,7 +56,8 @@ export function NewBookingDialog({
         customer_email: '',
         status: 'confirmed',
         notes: '',
-        discount_percent: '',
+        discount_type: 'percent',
+        discount_value: '',
         discount_reason: '',
     });
     const [isSaving, setIsSaving] = useState(false);
@@ -80,7 +81,8 @@ export function NewBookingDialog({
                 customer_email: '',
                 status: 'confirmed',
                 notes: '',
-                discount_percent: '',
+                discount_type: 'percent',
+                discount_value: '',
                 discount_reason: '',
             });
         }
@@ -116,7 +118,18 @@ export function NewBookingDialog({
                 customer_email: form.customer_email || null,
                 status: form.status,
                 notes: form.notes || null,
-                discount_percent: form.discount_percent === '' ? null : Number(form.discount_percent),
+                discount_percent:
+                    form.discount_value === ''
+                        ? null
+                        : form.discount_type === 'percent'
+                          ? Number(form.discount_value)
+                          : 0,
+                discount_amount:
+                    form.discount_value === ''
+                        ? null
+                        : form.discount_type === 'amount'
+                          ? Number(form.discount_value)
+                          : null,
                 discount_reason: form.discount_reason || null,
             });
             toast.success('Cita registrada correctamente.');
@@ -225,18 +238,33 @@ export function NewBookingDialog({
 
                         <FormField
                             id="manual-discount"
-                            label="Descuento % (opcional)"
+                            label="Descuento (opcional)"
                             hint="Déjalo vacío para aplicar automáticamente si es frecuente o VIP."
                         >
-                            <Input
-                                id="manual-discount"
-                                type="number"
-                                min={0}
-                                max={100}
-                                placeholder="Auto (ej. 10)"
-                                value={form.discount_percent}
-                                onChange={(event) => updateField('discount_percent')(event.target.value)}
-                            />
+                            <div className="flex gap-2">
+                                <Select
+                                    value={form.discount_type}
+                                    onValueChange={updateField('discount_type')}
+                                >
+                                    <SelectTrigger className="w-24 shrink-0" aria-label="Tipo de descuento">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="percent">%</SelectItem>
+                                        <SelectItem value="amount">S/</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <Input
+                                    id="manual-discount"
+                                    type="number"
+                                    min={0}
+                                    max={form.discount_type === 'percent' ? 100 : undefined}
+                                    step={form.discount_type === 'amount' ? '0.50' : '1'}
+                                    placeholder={form.discount_type === 'percent' ? 'Ej. 10' : 'Ej. 10.00'}
+                                    value={form.discount_value}
+                                    onChange={(event) => updateField('discount_value')(event.target.value)}
+                                />
+                            </div>
                         </FormField>
 
                         <FormField id="manual-discount-reason" label="Motivo del descuento">

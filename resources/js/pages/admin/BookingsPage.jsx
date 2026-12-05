@@ -169,7 +169,8 @@ export function BookingsPage() {
     const [notesDraft, setNotesDraft] = useState('');
     const [dateDraft, setDateDraft] = useState('');
     const [timeDraft, setTimeDraft] = useState('');
-    const [discountPercentDraft, setDiscountPercentDraft] = useState('0');
+    const [discountTypeDraft, setDiscountTypeDraft] = useState('percent');
+    const [discountValueDraft, setDiscountValueDraft] = useState('0');
     const [discountReasonDraft, setDiscountReasonDraft] = useState('');
     const [notifyEmailDraft, setNotifyEmailDraft] = useState(false);
     const [isSavingDetails, setIsSavingDetails] = useState(false);
@@ -299,7 +300,9 @@ export function BookingsPage() {
         setNotesDraft(booking.notes ?? '');
         setDateDraft(formatInputDate(booking.starts_at));
         setTimeDraft(formatTimePart(booking.starts_at));
-        setDiscountPercentDraft(String(booking.discount_percent ?? 0));
+        const isFixedAmount = (booking.discount_percent ?? 0) === 0 && (booking.discount_amount ?? 0) > 0;
+        setDiscountTypeDraft(isFixedAmount ? 'amount' : 'percent');
+        setDiscountValueDraft(String(isFixedAmount ? booking.discount_amount : (booking.discount_percent ?? 0)));
         setDiscountReasonDraft(booking.discount_reason ?? '');
         setNotifyEmailDraft(false);
     };
@@ -317,7 +320,8 @@ export function BookingsPage() {
                 notes: notesDraft || null,
                 date: dateDraft,
                 time: timeDraft,
-                discount_percent: Number(discountPercentDraft || 0),
+                discount_percent: discountTypeDraft === 'percent' ? Number(discountValueDraft || 0) : 0,
+                discount_amount: discountTypeDraft === 'amount' ? Number(discountValueDraft || 0) : null,
                 discount_reason: discountReasonDraft || null,
                 notify_email: notifyEmailDraft,
             });
@@ -586,7 +590,7 @@ export function BookingsPage() {
                                                 <span className="font-medium">{booking.service_name}</span>
                                                 {booking.service_price !== undefined && (
                                                     <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
-                                                        {booking.discount_percent > 0 ? (
+                                                        {booking.discount_amount > 0 || booking.discount_percent > 0 ? (
                                                             <>
                                                                 <span className="text-muted-foreground line-through">
                                                                     {formatMoney(booking.original_price ?? booking.service_price)}
@@ -595,7 +599,9 @@ export function BookingsPage() {
                                                                     {formatMoney(booking.final_price)}
                                                                 </span>
                                                                 <Badge variant="outline" className="h-4 px-1 text-[10px]">
-                                                                    -{booking.discount_percent}%
+                                                                    {booking.discount_percent > 0
+                                                                        ? `-${booking.discount_percent}%`
+                                                                        : `-${formatMoney(booking.discount_amount)}`}
                                                                 </Badge>
                                                             </>
                                                         ) : (
@@ -862,17 +868,29 @@ export function BookingsPage() {
                                     />
                                 </div>
                                 <div className="grid gap-1.5">
-                                    <label htmlFor="booking-discount-percent" className="text-xs font-medium">
-                                        Descuento (%)
+                                    <label htmlFor="booking-discount-value" className="text-xs font-medium">
+                                        Descuento
                                     </label>
-                                    <Input
-                                        id="booking-discount-percent"
-                                        type="number"
-                                        min={0}
-                                        max={100}
-                                        value={discountPercentDraft}
-                                        onChange={(event) => setDiscountPercentDraft(event.target.value)}
-                                    />
+                                    <div className="flex gap-2">
+                                        <Select value={discountTypeDraft} onValueChange={setDiscountTypeDraft}>
+                                            <SelectTrigger className="w-20 shrink-0" aria-label="Tipo de descuento">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="percent">%</SelectItem>
+                                                <SelectItem value="amount">S/</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        <Input
+                                            id="booking-discount-value"
+                                            type="number"
+                                            min={0}
+                                            max={discountTypeDraft === 'percent' ? 100 : undefined}
+                                            step={discountTypeDraft === 'amount' ? '0.50' : '1'}
+                                            value={discountValueDraft}
+                                            onChange={(event) => setDiscountValueDraft(event.target.value)}
+                                        />
+                                    </div>
                                 </div>
                                 <div className="grid gap-1.5">
                                     <label htmlFor="booking-discount-reason" className="text-xs font-medium">

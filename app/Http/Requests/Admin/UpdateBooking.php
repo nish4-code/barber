@@ -22,6 +22,7 @@ class UpdateBooking extends FormRequest
             'time' => ['nullable', 'required_with:date', 'date_format:H:i'],
             'notify_email' => ['nullable', 'boolean'],
             'discount_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'discount_amount' => ['nullable', 'numeric', 'min:0', 'max:10000'],
             'discount_reason' => ['nullable', 'string', 'max:120'],
         ];
     }
