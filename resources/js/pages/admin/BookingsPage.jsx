@@ -389,8 +389,8 @@ export function BookingsPage() {
             </div>
 
             <div className="grid gap-3">
-                <div className="flex flex-wrap items-center gap-2.5">
-                    <div className="relative min-w-[220px] flex-1">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+                    <div className="relative sm:col-span-2 lg:min-w-[240px] lg:flex-1">
                         <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
                         <Input
                             type="search"
@@ -401,7 +401,7 @@ export function BookingsPage() {
                                 setSearchInput(event.target.value);
                                 setPage(1);
                             }}
-                            className="h-9 pr-8 pl-9"
+                            className="h-9 w-full pr-8 pl-9"
                         />
                         {searchInput && (
                             <button
@@ -426,7 +426,7 @@ export function BookingsPage() {
                             setPage(1);
                         }}
                     >
-                        <SelectTrigger className="h-9 w-[180px] text-xs" aria-label="Filtrar por servicio">
+                        <SelectTrigger className="h-9 w-full text-xs lg:w-[190px]" aria-label="Filtrar por servicio">
                             <SelectValue placeholder="Todos los servicios" />
                         </SelectTrigger>
                         <SelectContent>
@@ -442,7 +442,7 @@ export function BookingsPage() {
                     <Input
                         type="date"
                         aria-label="Filtrar por fecha"
-                        className="h-9 w-[150px]"
+                        className="h-9 w-full lg:w-[160px]"
                         value={dateFilter}
                         onChange={(event) => {
                             setDateFilter(event.target.value);
@@ -452,31 +452,39 @@ export function BookingsPage() {
                     />
 
                     {hasActiveFilters && (
-                        <Button type="button" variant="ghost" size="sm" className="h-9 text-xs" onClick={resetFilters}>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-9 w-full text-xs sm:col-span-2 lg:w-auto"
+                            onClick={resetFilters}
+                        >
                             <RotateCcw className="size-3.5" />
                             Limpiar filtros
                         </Button>
                     )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <Tabs
-                        value={statusFilter}
-                        onValueChange={(value) => {
-                            setStatusFilter(value);
-                            setPage(1);
-                        }}
-                    >
-                        <TabsList className="flex h-auto flex-wrap">
-                            <TabsTrigger value={allStatuses}>Todas</TabsTrigger>
-                            <TabsTrigger value="pending">Pendientes</TabsTrigger>
-                            <TabsTrigger value="confirmed">Confirmadas</TabsTrigger>
-                            <TabsTrigger value="completed">Completadas</TabsTrigger>
-                            <TabsTrigger value="cancelled">Canceladas</TabsTrigger>
-                        </TabsList>
-                    </Tabs>
+                <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="max-w-full overflow-x-auto">
+                        <Tabs
+                            value={statusFilter}
+                            onValueChange={(value) => {
+                                setStatusFilter(value);
+                                setPage(1);
+                            }}
+                        >
+                            <TabsList className="inline-flex h-auto w-max min-w-full sm:w-auto">
+                                <TabsTrigger value={allStatuses}>Todas</TabsTrigger>
+                                <TabsTrigger value="pending">Pendientes</TabsTrigger>
+                                <TabsTrigger value="confirmed">Confirmadas</TabsTrigger>
+                                <TabsTrigger value="completed">Completadas</TabsTrigger>
+                                <TabsTrigger value="cancelled">Canceladas</TabsTrigger>
+                            </TabsList>
+                        </Tabs>
+                    </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
                         {[
                             { value: 'upcoming', label: 'Próximas' },
                             { value: 'today', label: 'Hoy' },
@@ -513,7 +521,8 @@ export function BookingsPage() {
                             ))}
                         </div>
                     ) : (
-                        <Table>
+                        <div className="overflow-x-auto">
+                            <Table>
                             <TableHeader>
                                 <TableRow className="bg-muted/40 hover:bg-muted/40">
                                     <TableHead className="pl-5 text-xs font-medium">Cliente</TableHead>
@@ -650,7 +659,8 @@ export function BookingsPage() {
                                     </TableRow>
                                 ))}
                             </TableBody>
-                        </Table>
+                            </Table>
+                        </div>
                     )}
 
                     <div className="bg-muted/20 flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3">

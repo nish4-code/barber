@@ -88,7 +88,7 @@ export function AdminNotifications({ onOpenBookings }) {
                     )}
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-80">
+            <DropdownMenuContent align="end" collisionPadding={12} className="w-[calc(100vw-24px)] max-w-80">
                 <DropdownMenuLabel className="flex items-center justify-between gap-2">
                     <div className="grid">
                         <span>Notificaciones</span>
