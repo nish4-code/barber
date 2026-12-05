@@ -191,18 +191,18 @@ function LandingSettingsCard() {
     };
 
     return (
-        <Card>
-            <CardHeader className="flex flex-row items-start justify-between gap-4">
+        <Card className="min-w-0">
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div className="grid gap-1.5">
                     <CardTitle>Información general</CardTitle>
                     <CardDescription>Textos, contacto e imágenes que se muestran en la landing.</CardDescription>
                 </div>
-                <Button onClick={saveSettings} disabled={isSaving || settings === null}>
+                <Button onClick={saveSettings} disabled={isSaving || settings === null} className="w-full sm:w-auto">
                     {isSaving ? <LoaderCircle className="animate-spin" /> : <Save />}
                     Guardar
                 </Button>
             </CardHeader>
-            <CardContent>
+            <CardContent className="min-w-0">
                 {settings === null ? (
                     <div className="grid gap-3">
                         <Skeleton className="h-10 w-full" />
@@ -210,13 +210,15 @@ function LandingSettingsCard() {
                         <Skeleton className="h-10 w-full" />
                     </div>
                 ) : (
-                    <Tabs defaultValue="brand">
-                        <TabsList className="mb-4 flex h-auto flex-wrap">
-                            <TabsTrigger value="brand">Marca</TabsTrigger>
-                            <TabsTrigger value="texts">Textos</TabsTrigger>
-                            <TabsTrigger value="contact">Contacto y horarios</TabsTrigger>
-                            <TabsTrigger value="images">Imágenes</TabsTrigger>
-                        </TabsList>
+                    <Tabs defaultValue="brand" className="min-w-0">
+                        <div className="mb-4 max-w-full overflow-x-auto">
+                            <TabsList className="inline-flex h-auto w-max min-w-full sm:w-auto">
+                                <TabsTrigger value="brand">Marca</TabsTrigger>
+                                <TabsTrigger value="texts">Textos</TabsTrigger>
+                                <TabsTrigger value="contact">Contacto y horarios</TabsTrigger>
+                                <TabsTrigger value="images">Imágenes</TabsTrigger>
+                            </TabsList>
+                        </div>
                         <TabsContent value="brand">
                             <SettingsFields fields={settingsSections.brand} values={settings} onChange={updateSetting} />
                         </TabsContent>
@@ -247,16 +249,18 @@ function LandingSettingsCard() {
 
 export function ContentPage() {
     return (
-        <div className="grid gap-6">
+        <div className="grid min-w-0 gap-6">
             <LandingSettingsCard />
 
-            <Tabs defaultValue="portfolio">
-                <TabsList className="mb-4 flex h-auto flex-wrap">
-                    <TabsTrigger value="portfolio">Trabajos y resultados</TabsTrigger>
-                    <TabsTrigger value="ambience">Puntos del ambiente</TabsTrigger>
-                    <TabsTrigger value="nav">Menú</TabsTrigger>
-                    <TabsTrigger value="testimonials">Testimonios</TabsTrigger>
-                </TabsList>
+            <Tabs defaultValue="portfolio" className="min-w-0">
+                <div className="mb-4 max-w-full overflow-x-auto">
+                    <TabsList className="inline-flex h-auto w-max min-w-full sm:w-auto">
+                        <TabsTrigger value="portfolio">Trabajos y resultados</TabsTrigger>
+                        <TabsTrigger value="ambience">Puntos del ambiente</TabsTrigger>
+                        <TabsTrigger value="nav">Menú</TabsTrigger>
+                        <TabsTrigger value="testimonials">Testimonios</TabsTrigger>
+                    </TabsList>
+                </div>
                 <TabsContent value="portfolio">
                     <CollectionEditor
                         title="Trabajos y resultados"

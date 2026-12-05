@@ -132,7 +132,7 @@ export function CollectionEditor({ title, description, endpoint, itemLabel, fiel
     };
 
     return (
-        <Card>
+        <Card className="min-w-0">
             <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div className="grid gap-1.5">
                     <CardTitle>{title}</CardTitle>
