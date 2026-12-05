@@ -18,6 +18,8 @@ class CustomerController extends Controller
 {
     public function index(Request $request, CustomerLoyaltyService $loyalty): AnonymousResourceCollection
     {
+        $loyalty->syncUnlinkedBookings();
+
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:80'],
             'segment' => ['nullable', 'in:all,frequent,vip'],

@@ -104,6 +104,7 @@ export function NewBookingDialog({
 
         let isCancelled = false;
         setIsSearchingCustomers(true);
+        const delayMs = customerQuery.trim() ? 700 : 0;
 
         const timeoutId = setTimeout(() => {
             const params = customerQuery.trim() ? `?q=${encodeURIComponent(customerQuery.trim())}` : '';
@@ -124,7 +125,7 @@ export function NewBookingDialog({
                         setIsSearchingCustomers(false);
                     }
                 });
-        }, 200);
+        }, delayMs);
 
         return () => {
             isCancelled = true;

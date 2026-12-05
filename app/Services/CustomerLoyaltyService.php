@@ -58,6 +58,28 @@ class CustomerLoyaltyService
         ]);
     }
 
+    public function syncUnlinkedBookings(): void
+    {
+        $unlinked = Booking::query()
+            ->whereNull('customer_id')
+            ->orderBy('id')
+            ->get();
+
+        if ($unlinked->isEmpty()) {
+            return;
+        }
+
+        foreach ($unlinked as $booking) {
+            $customer = $this->findOrCreateFromBooking(
+                (string) $booking->customer_name,
+                (string) $booking->customer_phone,
+                $booking->customer_email,
+            );
+
+            $booking->update(['customer_id' => $customer->id]);
+        }
+    }
+
     public function completedVisitsCount(Customer $customer): int
     {
         return Booking::query()
