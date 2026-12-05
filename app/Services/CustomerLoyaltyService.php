@@ -129,4 +129,18 @@ class CustomerLoyaltyService
             'discount_reason' => $clampedPercent > 0 ? ($reason ?: 'Descuento aplicado') : null,
         ];
     }
+
+    public function calculatePricingByAmount(float $originalPrice, float $discountAmount = 0, ?string $reason = null): array
+    {
+        $clampedAmount = max(0, min($originalPrice, round($discountAmount, 2)));
+        $finalPrice = max(0, round($originalPrice - $clampedAmount, 2));
+
+        return [
+            'original_price' => round($originalPrice, 2),
+            'discount_percent' => 0,
+            'discount_amount' => $clampedAmount,
+            'final_price' => $finalPrice,
+            'discount_reason' => $clampedAmount > 0 ? ($reason ?: 'Descuento aplicado') : null,
+        ];
+    }
 }

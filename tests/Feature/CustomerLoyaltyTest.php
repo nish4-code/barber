@@ -145,5 +145,17 @@ class CustomerLoyaltyTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.discount_percent', 50)
             ->assertJsonPath('data.final_price', 50);
+
+        $this->actingAs($admin)
+            ->putJson("/api/v1/admin/bookings/{$bookingId}", [
+                'status' => BookingStatus::Confirmed->value,
+                'discount_percent' => 0,
+                'discount_amount' => 10,
+                'discount_reason' => 'Descuento fijo 10 soles',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.discount_percent', 0)
+            ->assertJsonPath('data.discount_amount', 10)
+            ->assertJsonPath('data.final_price', 90);
     }
 }

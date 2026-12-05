@@ -110,14 +110,23 @@ class BookingController extends Controller
             $validated['customer_email'] ?? null,
         );
 
-        $hasExplicitDiscount = array_key_exists('discount_percent', $validated) && $validated['discount_percent'] !== null;
+        $hasExplicitAmount = array_key_exists('discount_amount', $validated) && $validated['discount_amount'] !== null;
+        $hasExplicitPercent = array_key_exists('discount_percent', $validated) && $validated['discount_percent'] !== null;
 
-        if ($hasExplicitDiscount) {
+        if ($hasExplicitAmount && (float) $validated['discount_amount'] > 0) {
+            $pricing = $loyalty->calculatePricingByAmount(
+                (float) $service->price,
+                (float) $validated['discount_amount'],
+                $validated['discount_reason'] ?? null,
+            );
+        } elseif ($hasExplicitPercent) {
             $pricing = $loyalty->calculatePricing(
                 (float) $service->price,
                 (int) $validated['discount_percent'],
                 $validated['discount_reason'] ?? null,
             );
+        } elseif ($hasExplicitAmount) {
+            $pricing = $loyalty->calculatePricingByAmount((float) $service->price, 0, null);
         } else {
             $evaluation = $loyalty->evaluateByPhone($validated['customer_phone']);
             $pricing = $loyalty->calculatePricing(
@@ -155,7 +164,20 @@ class BookingController extends Controller
             'notes' => $validated['notes'] ?? null,
         ];
 
-        if (array_key_exists('discount_percent', $validated) && $validated['discount_percent'] !== null) {
+        $hasAmount = array_key_exists('discount_amount', $validated) && $validated['discount_amount'] !== null;
+        $hasPercent = array_key_exists('discount_percent', $validated) && $validated['discount_percent'] !== null;
+
+        if ($hasAmount && (float) $validated['discount_amount'] > 0) {
+            $basePrice = (float) ($booking->original_price ?? $booking->service->price);
+            $attributes = [
+                ...$attributes,
+                ...$loyalty->calculatePricingByAmount(
+                    $basePrice,
+                    (float) $validated['discount_amount'],
+                    $validated['discount_reason'] ?? null,
+                ),
+            ];
+        } elseif ($hasPercent) {
             $basePrice = (float) ($booking->original_price ?? $booking->service->price);
             $attributes = [
                 ...$attributes,
@@ -164,6 +186,12 @@ class BookingController extends Controller
                     (int) $validated['discount_percent'],
                     $validated['discount_reason'] ?? null,
                 ),
+            ];
+        } elseif ($hasAmount) {
+            $basePrice = (float) ($booking->original_price ?? $booking->service->price);
+            $attributes = [
+                ...$attributes,
+                ...$loyalty->calculatePricingByAmount($basePrice, 0, null),
             ];
         }
 

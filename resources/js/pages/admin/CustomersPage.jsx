@@ -361,8 +361,12 @@ export function CustomersPage() {
                                                         </span>
                                                     </div>
                                                     <div className="flex items-center gap-2">
-                                                        {booking.discount_percent > 0 && (
-                                                            <Badge variant="outline">-{booking.discount_percent}%</Badge>
+                                                        {(booking.discount_percent > 0 || booking.discount_amount > 0) && (
+                                                            <Badge variant="outline">
+                                                                {booking.discount_percent > 0
+                                                                    ? `-${booking.discount_percent}%`
+                                                                    : `-${formatMoney(booking.discount_amount)}`}
+                                                            </Badge>
                                                         )}
                                                         <span className="font-semibold tabular-nums">
                                                             {formatMoney(booking.final_price ?? booking.service_price)}
