@@ -133,6 +133,7 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
     const [customer, setCustomer] = useState({ customer_name: '', customer_phone: '', customer_email: '', notes: '' });
     const [confirmedBooking, setConfirmedBooking] = useState(null);
     const sectionRef = useRef(null);
+    const stepsContainerRef = useRef(null);
     const panelRef = useRef(null);
     const hasChangedStepRef = useRef(false);
 
@@ -158,7 +159,10 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
         }
 
         if (hasChangedStepRef.current) {
-            sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
+            const scrollTarget = isDesktop ? sectionRef.current : stepsContainerRef.current ?? sectionRef.current;
+
+            scrollTarget?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else {
             hasChangedStepRef.current = true;
         }
@@ -328,7 +332,7 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
                         </div>
                     </aside>
 
-                    <div className="p-6 md:p-10">
+                    <div ref={stepsContainerRef} className="scroll-mt-20 p-6 md:p-10">
                         {step !== 'done' && <Stepper currentIndex={stepIndex} onGoTo={goToStep} />}
 
                         <div ref={panelRef} className={step === 'done' ? '' : 'mt-8 md:mt-10'}>
