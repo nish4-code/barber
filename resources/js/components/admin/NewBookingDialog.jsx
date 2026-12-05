@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { LoaderCircle, Plus } from 'lucide-react';
+import { Award, Crown, LoaderCircle, Plus, Search, UserCheck, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -14,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/components/admin/FormField';
-import { apiPost } from '@/lib/api';
+import { apiGet, apiPost } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 
 const todayKey = () => {
@@ -61,6 +62,11 @@ export function NewBookingDialog({
         discount_reason: '',
     });
     const [isSaving, setIsSaving] = useState(false);
+    const [customerQuery, setCustomerQuery] = useState('');
+    const [customerMatches, setCustomerMatches] = useState([]);
+    const [isSearchingCustomers, setIsSearchingCustomers] = useState(false);
+    const [isPickerOpen, setIsPickerOpen] = useState(false);
+    const [selectedCustomer, setSelectedCustomer] = useState(null);
 
     useEffect(() => {
         if (open) {
@@ -85,8 +91,68 @@ export function NewBookingDialog({
                 discount_value: '',
                 discount_reason: '',
             });
+            setCustomerQuery('');
+            setSelectedCustomer(null);
+            setIsPickerOpen(false);
         }
     }, [open, initialDate, initialTime, services]);
+
+    useEffect(() => {
+        if (!open || !isPickerOpen) {
+            return undefined;
+        }
+
+        let isCancelled = false;
+        setIsSearchingCustomers(true);
+
+        const timeoutId = setTimeout(() => {
+            const params = customerQuery.trim() ? `?q=${encodeURIComponent(customerQuery.trim())}` : '';
+
+            apiGet(`/api/v1/admin/customers${params}`)
+                .then((payload) => {
+                    if (!isCancelled) {
+                        setCustomerMatches((payload.data ?? []).slice(0, 6));
+                    }
+                })
+                .catch(() => {
+                    if (!isCancelled) {
+                        setCustomerMatches([]);
+                    }
+                })
+                .finally(() => {
+                    if (!isCancelled) {
+                        setIsSearchingCustomers(false);
+                    }
+                });
+        }, 200);
+
+        return () => {
+            isCancelled = true;
+            clearTimeout(timeoutId);
+        };
+    }, [open, isPickerOpen, customerQuery]);
+
+    const applyCustomer = (customer) => {
+        setSelectedCustomer(customer);
+        setCustomerQuery('');
+        setIsPickerOpen(false);
+        setForm((previous) => ({
+            ...previous,
+            customer_name: customer.name ?? '',
+            customer_phone: customer.phone ?? '',
+            customer_email: customer.email ?? '',
+        }));
+    };
+
+    const clearSelectedCustomer = () => {
+        setSelectedCustomer(null);
+        setForm((previous) => ({
+            ...previous,
+            customer_name: '',
+            customer_phone: '',
+            customer_email: '',
+        }));
+    };
 
     const updateField = (field) => (value) =>
         setForm((previous) => ({ ...previous, [field]: value }));
@@ -203,6 +269,131 @@ export function NewBookingDialog({
                                 onChange={(event) => updateField('time')(event.target.value)}
                             />
                         </FormField>
+
+                        <div className="sm:col-span-2">
+                            <FormField
+                                id="manual-customer-search"
+                                label="Autocompletar cliente existente (opcional)"
+                                hint="Busca por nombre o teléfono para rellenar sus datos y ver su nivel."
+                            >
+                                {selectedCustomer ? (
+                                    <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-sm">
+                                        <div className="grid gap-0.5">
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                <UserCheck className="text-primary size-4" />
+                                                <span className="font-medium">{selectedCustomer.name}</span>
+                                                {selectedCustomer.is_vip && (
+                                                    <Badge className="h-4 gap-0.5 px-1.5 text-[10px]">
+                                                        <Crown className="size-2.5" />
+                                                        VIP
+                                                    </Badge>
+                                                )}
+                                                {selectedCustomer.is_frequent && (
+                                                    <Badge variant="secondary" className="h-4 gap-0.5 px-1.5 text-[10px]">
+                                                        <Award className="size-2.5" />
+                                                        Frecuente · {selectedCustomer.completed_visits}
+                                                    </Badge>
+                                                )}
+                                                {!selectedCustomer.is_frequent && selectedCustomer.completed_visits > 0 && (
+                                                    <span className="text-muted-foreground text-xs">
+                                                        ({selectedCustomer.completed_visits}{' '}
+                                                        {selectedCustomer.completed_visits === 1 ? 'visita' : 'visitas'})
+                                                    </span>
+                                                )}
+                                            </div>
+                                            {selectedCustomer.notes && (
+                                                <span className="text-muted-foreground text-xs">
+                                                    Nota: {selectedCustomer.notes}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            className="h-7 px-2 text-xs"
+                                            onClick={clearSelectedCustomer}
+                                        >
+                                            <X className="size-3.5" />
+                                            Cambiar
+                                        </Button>
+                                    </div>
+                                ) : (
+                                    <div className="relative">
+                                        <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+                                        <Input
+                                            id="manual-customer-search"
+                                            type="search"
+                                            placeholder="Buscar cliente registrado por nombre o teléfono..."
+                                            value={customerQuery}
+                                            onFocus={() => setIsPickerOpen(true)}
+                                            onChange={(event) => {
+                                                setCustomerQuery(event.target.value);
+                                                setIsPickerOpen(true);
+                                            }}
+                                            className="pr-8 pl-9"
+                                        />
+                                        {isPickerOpen && (
+                                            <button
+                                                type="button"
+                                                aria-label="Cerrar resultados"
+                                                onClick={() => setIsPickerOpen(false)}
+                                                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer border-0 bg-transparent p-0"
+                                            >
+                                                <X className="size-3.5" />
+                                            </button>
+                                        )}
+                                        {isPickerOpen && (
+                                            <div className="bg-popover text-popover-foreground absolute inset-x-0 top-full z-50 mt-1.5 max-h-52 overflow-y-auto rounded-lg border p-1.5 shadow-lg">
+                                                {isSearchingCustomers ? (
+                                                    <div className="text-muted-foreground flex items-center gap-2 px-3 py-3 text-xs">
+                                                        <LoaderCircle className="size-3.5 animate-spin" />
+                                                        <span>Buscando clientes...</span>
+                                                    </div>
+                                                ) : customerMatches.length === 0 ? (
+                                                    <p className="text-muted-foreground px-3 py-3 text-center text-xs">
+                                                        No se encontraron clientes registrados. Completa los datos abajo.
+                                                    </p>
+                                                ) : (
+                                                    customerMatches.map((customer) => (
+                                                        <button
+                                                            key={customer.id}
+                                                            type="button"
+                                                            onClick={() => applyCustomer(customer)}
+                                                            className="hover:bg-accent flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-xs transition-colors"
+                                                        >
+                                                            <div className="grid min-w-0 gap-0.5">
+                                                                <span className="truncate font-medium">
+                                                                    {customer.name}
+                                                                </span>
+                                                                <span className="text-muted-foreground truncate">
+                                                                    {customer.phone}
+                                                                    {customer.email ? ` · ${customer.email}` : ''}
+                                                                </span>
+                                                            </div>
+                                                            <div className="flex shrink-0 items-center gap-1">
+                                                                {customer.is_vip && (
+                                                                    <Badge className="h-4 px-1.5 text-[10px]">VIP</Badge>
+                                                                )}
+                                                                {customer.is_frequent ? (
+                                                                    <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">
+                                                                        {customer.completed_visits} visitas
+                                                                    </Badge>
+                                                                ) : (
+                                                                    <span className="text-muted-foreground tabular-nums">
+                                                                        {customer.completed_visits} v.
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        </button>
+                                                    ))
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </FormField>
+                        </div>
 
                         <FormField id="manual-name" label="Nombre del cliente">
                             <Input
