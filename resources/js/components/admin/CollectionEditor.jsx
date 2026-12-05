@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LoaderCircle, Plus, Pencil, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, GripVertical, LoaderCircle, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -64,13 +64,27 @@ function FieldControl({ field, value, onChange }) {
     );
 }
 
-export function CollectionEditor({ title, description, endpoint, itemLabel, fields, columns, emptyValues }) {
+export function CollectionEditor({
+    title,
+    description,
+    endpoint,
+    reorderResource,
+    itemLabel,
+    fields,
+    columns,
+    emptyValues,
+}) {
     const [items, setItems] = useState(null);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [editingItem, setEditingItem] = useState(null);
     const [values, setValues] = useState(emptyValues);
     const [isSaving, setIsSaving] = useState(false);
     const [itemToDelete, setItemToDelete] = useState(null);
+    const [draggedId, setDraggedId] = useState(null);
+    const [dragOverId, setDragOverId] = useState(null);
+    const [isReordering, setIsReordering] = useState(false);
+
+    const canReorder = Boolean(reorderResource);
 
     const loadItems = () =>
         apiGet(endpoint)
@@ -93,10 +107,17 @@ export function CollectionEditor({ title, description, endpoint, itemLabel, fiel
         setIsDialogOpen(true);
     };
 
-    const normalizeValues = () =>
-        Object.fromEntries(
+    const normalizeValues = () => {
+        const normalized = Object.fromEntries(
             fields.map((field) => [field.name, field.type === 'number' ? Number(values[field.name]) : values[field.name]])
         );
+
+        if (!('sort_order' in normalized) && 'sort_order' in emptyValues) {
+            normalized.sort_order = editingItem ? Number(editingItem.sort_order ?? 0) : (items?.length ?? 0) + 1;
+        }
+
+        return normalized;
+    };
 
     const saveItem = async (event) => {
         event.preventDefault();
@@ -131,12 +152,76 @@ export function CollectionEditor({ title, description, endpoint, itemLabel, fiel
         }
     };
 
+    const persistOrder = async (nextItems, previousItems) => {
+        setItems(nextItems);
+        setIsReordering(true);
+
+        try {
+            await apiPost('/api/v1/admin/reorder', {
+                resource: reorderResource,
+                ids: nextItems.map((item) => item.id),
+            });
+            toast.success('Orden actualizado.');
+        } catch (error) {
+            setItems(previousItems);
+            toast.error(error.message);
+        } finally {
+            setIsReordering(false);
+        }
+    };
+
+    const moveItemByIds = (sourceId, targetId) => {
+        if (!items || sourceId === null || targetId === null || sourceId === targetId) {
+            return;
+        }
+
+        const fromIndex = items.findIndex((item) => item.id === sourceId);
+        const toIndex = items.findIndex((item) => item.id === targetId);
+
+        if (fromIndex === -1 || toIndex === -1) {
+            return;
+        }
+
+        const previousItems = items;
+        const nextItems = [...items];
+        const [moved] = nextItems.splice(fromIndex, 1);
+        nextItems.splice(toIndex, 0, moved);
+
+        persistOrder(nextItems, previousItems);
+    };
+
+    const moveItemByOffset = (index, offset) => {
+        if (!items) {
+            return;
+        }
+
+        const targetIndex = index + offset;
+
+        if (targetIndex < 0 || targetIndex >= items.length) {
+            return;
+        }
+
+        const previousItems = items;
+        const nextItems = [...items];
+        const [moved] = nextItems.splice(index, 1);
+        nextItems.splice(targetIndex, 0, moved);
+
+        persistOrder(nextItems, previousItems);
+    };
+
+    const totalColumns = columns.length + (canReorder ? 2 : 1);
+
     return (
         <Card className="min-w-0">
             <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div className="grid gap-1.5">
                     <CardTitle>{title}</CardTitle>
                     {description && <CardDescription>{description}</CardDescription>}
+                    {canReorder && items && items.length > 1 && (
+                        <span className="text-muted-foreground text-xs">
+                            Arrastra las filas para cambiar el orden en la web.
+                        </span>
+                    )}
                 </div>
                 <Button onClick={openCreateDialog} className="w-full sm:w-auto">
                     <Plus />
@@ -153,50 +238,125 @@ export function CollectionEditor({ title, description, endpoint, itemLabel, fiel
                 ) : (
                     <div className="overflow-x-auto">
                         <Table>
-                        <TableHeader>
-                            <TableRow>
-                                {columns.map((column) => (
-                                    <TableHead key={column.header}>{column.header}</TableHead>
-                                ))}
-                                <TableHead className="w-[110px] text-right">Acciones</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {items.length === 0 && (
+                            <TableHeader>
                                 <TableRow>
-                                    <TableCell colSpan={columns.length + 1} className="text-muted-foreground h-20 text-center">
-                                        Aún no hay elementos.
-                                    </TableCell>
-                                </TableRow>
-                            )}
-                            {items.map((item) => (
-                                <TableRow key={item.id}>
+                                    {canReorder && <TableHead className="w-16" aria-label="Ordenar" />}
                                     {columns.map((column) => (
-                                        <TableCell key={column.header}>{column.render(item)}</TableCell>
+                                        <TableHead key={column.header}>{column.header}</TableHead>
                                     ))}
-                                    <TableCell className="text-right">
-                                        <div className="flex justify-end gap-1">
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                aria-label="Editar"
-                                                onClick={() => openEditDialog(item)}
-                                            >
-                                                <Pencil />
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                aria-label="Eliminar"
-                                                onClick={() => setItemToDelete(item)}
-                                            >
-                                                <Trash2 />
-                                            </Button>
-                                        </div>
-                                    </TableCell>
+                                    <TableHead className="w-[110px] text-right">Acciones</TableHead>
                                 </TableRow>
-                            ))}
-                        </TableBody>
+                            </TableHeader>
+                            <TableBody>
+                                {items.length === 0 && (
+                                    <TableRow>
+                                        <TableCell colSpan={totalColumns} className="text-muted-foreground h-20 text-center">
+                                            Aún no hay elementos.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                                {items.map((item, index) => {
+                                    const isDragging = draggedId === item.id;
+                                    const isDragOver = dragOverId === item.id && draggedId !== item.id;
+
+                                    return (
+                                        <TableRow
+                                            key={item.id}
+                                            draggable={canReorder && !isReordering}
+                                            onDragStart={(event) => {
+                                                setDraggedId(item.id);
+                                                event.dataTransfer.effectAllowed = 'move';
+                                                event.dataTransfer.setData('text/plain', String(item.id));
+                                            }}
+                                            onDragOver={(event) => {
+                                                if (!canReorder) {
+                                                    return;
+                                                }
+                                                event.preventDefault();
+                                                event.dataTransfer.dropEffect = 'move';
+                                                if (dragOverId !== item.id) {
+                                                    setDragOverId(item.id);
+                                                }
+                                            }}
+                                            onDragLeave={() => {
+                                                if (dragOverId === item.id) {
+                                                    setDragOverId(null);
+                                                }
+                                            }}
+                                            onDrop={(event) => {
+                                                event.preventDefault();
+                                                moveItemByIds(draggedId, item.id);
+                                                setDraggedId(null);
+                                                setDragOverId(null);
+                                            }}
+                                            onDragEnd={() => {
+                                                setDraggedId(null);
+                                                setDragOverId(null);
+                                            }}
+                                            className={`transition-opacity ${
+                                                isDragging ? 'opacity-40' : ''
+                                            } ${isDragOver ? 'border-t-primary border-t-2' : ''}`}
+                                        >
+                                            {canReorder && (
+                                                <TableCell className="w-16 pr-0">
+                                                    <div className="flex items-center gap-0.5">
+                                                        <span
+                                                            className="text-muted-foreground hover:text-foreground cursor-grab p-1 active:cursor-grabbing"
+                                                            title="Arrastra para reordenar"
+                                                            aria-hidden="true"
+                                                        >
+                                                            <GripVertical className="size-4" />
+                                                        </span>
+                                                        <div className="flex flex-col sm:hidden">
+                                                            <button
+                                                                type="button"
+                                                                disabled={index === 0 || isReordering}
+                                                                aria-label="Subir posición"
+                                                                onClick={() => moveItemByOffset(index, -1)}
+                                                                className="text-muted-foreground hover:text-foreground disabled:opacity-25"
+                                                            >
+                                                                <ArrowUp className="size-3.5" />
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                disabled={index === items.length - 1 || isReordering}
+                                                                aria-label="Bajar posición"
+                                                                onClick={() => moveItemByOffset(index, 1)}
+                                                                className="text-muted-foreground hover:text-foreground disabled:opacity-25"
+                                                            >
+                                                                <ArrowDown className="size-3.5" />
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </TableCell>
+                                            )}
+                                            {columns.map((column) => (
+                                                <TableCell key={column.header}>{column.render(item)}</TableCell>
+                                            ))}
+                                            <TableCell className="text-right">
+                                                <div className="flex justify-end gap-1">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        aria-label="Editar"
+                                                        onClick={() => openEditDialog(item)}
+                                                    >
+                                                        <Pencil />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        aria-label="Eliminar"
+                                                        onClick={() => setItemToDelete(item)}
+                                                    >
+                                                        <Trash2 />
+                                                    </Button>
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    );
+                                })}
+                            </TableBody>
                         </Table>
                     </div>
                 )}

@@ -39,6 +39,7 @@ Route::prefix('api/v1')->group(function () {
         Route::put('business-hours', [Admin\BusinessHourController::class, 'update'])->name('business-hours.update');
         Route::apiResource('blocked-slots', Admin\BlockedSlotController::class)->only(['index', 'store', 'destroy']);
         Route::post('uploads', [Admin\UploadController::class, 'store'])->name('uploads.store');
+        Route::post('reorder', Admin\ReorderController::class)->name('reorder');
         Route::apiResource('services', Admin\ServiceController::class)->except('show');
         Route::apiResource('ambience-points', Admin\AmbiencePointController::class)->except('show');
         Route::apiResource('nav-links', Admin\NavLinkController::class)->except('show');
