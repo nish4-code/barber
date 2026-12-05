@@ -41,7 +41,7 @@ export function CustomersPage() {
     const [isSaving, setIsSaving] = useState(false);
 
     useEffect(() => {
-        const timeoutId = setTimeout(() => setDebouncedQuery(searchInput.trim()), 250);
+        const timeoutId = setTimeout(() => setDebouncedQuery(searchInput.trim()), 700);
         return () => clearTimeout(timeoutId);
     }, [searchInput]);
 

@@ -22,8 +22,10 @@ use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
 {
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request, CustomerLoyaltyService $loyalty): AnonymousResourceCollection
     {
+        $loyalty->syncUnlinkedBookings();
+
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:80'],
             'status' => ['nullable', Rule::enum(BookingStatus::class)],
