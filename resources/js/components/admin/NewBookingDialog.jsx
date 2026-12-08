@@ -177,7 +177,7 @@ export function NewBookingDialog({
 
         try {
             await apiPost('/api/v1/admin/bookings', {
-                service_id: Number(form.service_id),
+                service_id: form.service_id,
                 date: form.date,
                 time: form.time,
                 customer_name: form.customer_name,

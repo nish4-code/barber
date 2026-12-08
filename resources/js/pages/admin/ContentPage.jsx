@@ -19,15 +19,6 @@ const settingsSections = {
         { name: 'brand_top', label: 'Marca (línea superior)' },
         { name: 'brand_bottom', label: 'Marca (línea inferior)' },
         { name: 'brand_full', label: 'Nombre completo' },
-        {
-            name: 'design',
-            label: 'Diseño de la landing',
-            type: 'select',
-            options: [
-                { value: 'barber', label: 'Barbería' },
-                { value: 'salon', label: 'Salón de belleza' },
-            ],
-        },
         { name: 'category', label: 'Categoría' },
         { name: 'city', label: 'Ciudad' },
         { name: 'since_label', label: 'Texto de fundación' },
@@ -56,19 +47,6 @@ const settingsSections = {
         { name: 'loyalty_visits_threshold', label: 'Visitas completadas para ser Cliente frecuente', type: 'number' },
         { name: 'loyalty_discount_percent', label: 'Descuento automático para frecuentes y VIP (%)', type: 'number' },
     ],
-};
-
-const defaultDesignImages = {
-    barber: {
-        hero_image_path: '/images/hero-barber.jpg',
-        ambience_image_path: '/images/ambience-detail.jpg',
-        space_image_path: '/images/space-interior.jpg',
-    },
-    salon: {
-        hero_image_path: '/images/salon-hero.jpg',
-        ambience_image_path: '/images/salon-ambience.jpg',
-        space_image_path: '/images/salon-space.jpg',
-    },
 };
 
 const imageFields = [
@@ -157,20 +135,7 @@ function LandingSettingsCard() {
 
     const updateSetting = (name, value) =>
         setSettings((previous) => {
-            const next = { ...previous, [name]: value };
-
-            if (name === 'design' && defaultDesignImages[value]) {
-                const targetDefaults = defaultDesignImages[value];
-
-                for (const field of imageFields) {
-                    const knownDefaults = Object.values(defaultDesignImages).map((set) => set[field.name]);
-                    if (!previous[field.name] || knownDefaults.includes(previous[field.name])) {
-                        next[field.name] = targetDefaults[field.name];
-                    }
-                }
-            }
-
-            return next;
+            return { ...previous, [name]: value };
         });
 
     const saveSettings = async () => {
@@ -216,6 +181,7 @@ function LandingSettingsCard() {
                         <div className="mb-4 max-w-full overflow-x-auto">
                             <TabsList className="inline-flex h-auto w-max min-w-full sm:w-auto">
                                 <TabsTrigger value="brand">Marca</TabsTrigger>
+
                                 <TabsTrigger value="texts">Textos</TabsTrigger>
                                 <TabsTrigger value="contact">Contacto y horarios</TabsTrigger>
                                 <TabsTrigger value="loyalty">Fidelización</TabsTrigger>
@@ -225,6 +191,7 @@ function LandingSettingsCard() {
                         <TabsContent value="brand">
                             <SettingsFields fields={settingsSections.brand} values={settings} onChange={updateSetting} />
                         </TabsContent>
+
                         <TabsContent value="texts">
                             <SettingsFields fields={settingsSections.texts} values={settings} onChange={updateSetting} />
                         </TabsContent>

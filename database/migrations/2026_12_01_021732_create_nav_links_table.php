@@ -9,7 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('nav_links', function (Blueprint $table) {
-            $table->id();
+            $table->ulid('id')->primary();
+            $table->foreignUlid('tenant_id')->constrained()->cascadeOnDelete();
             $table->string('label');
             $table->string('href');
             $table->boolean('is_active')->default(true);

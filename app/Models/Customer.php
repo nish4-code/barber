@@ -2,15 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
+use App\Models\Concerns\HasUlid;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'phone', 'phone_normalized', 'email', 'notes', 'is_vip'])]
+#[Fillable(['tenant_id', 'name', 'phone', 'phone_normalized', 'email', 'notes', 'is_vip'])]
 class Customer extends Model
 {
-    use HasFactory;
+    use BelongsToTenant, HasFactory, HasUlid;
 
     protected function casts(): array
     {

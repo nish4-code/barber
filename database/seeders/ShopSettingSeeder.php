@@ -10,12 +10,15 @@ class ShopSettingSeeder extends Seeder
     public function run(): void
     {
         ShopSetting::query()->updateOrCreate(
-            ['id' => 1],
+            [],
             [
                 'brand_top' => 'ATELIER',
                 'brand_bottom' => 'LUMIÈRE',
                 'brand_full' => 'ATELIER LUMIÈRE',
                 'design' => 'salon',
+                'theme_preset' => 'blush',
+                'primary_color' => null,
+                'accent_color' => null,
                 'category' => 'SALÓN DE BELLEZA · LIMA',
                 'city' => 'LIMA',
                 'since_label' => 'DESDE 2024',

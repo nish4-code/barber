@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Login;
+use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -16,7 +17,17 @@ class AdminAuthController extends Controller
     {
         $credentials = $request->validated();
 
-        if (! Auth::attempt($credentials + ['is_admin' => true], false)) {
+        if (! Auth::attempt($credentials, false)) {
+            throw ValidationException::withMessages([
+                'email' => 'Las credenciales no son válidas.',
+            ]);
+        }
+
+        $user = $request->user();
+
+        if (! $user->canAccessAdminPanel() || ! $this->belongsToCurrentTenant($user)) {
+            Auth::guard('web')->logout();
+
             throw ValidationException::withMessages([
                 'email' => 'Las credenciales no son válidas.',
             ]);
@@ -41,9 +52,21 @@ class AdminAuthController extends Controller
         return $this->userPayload($request);
     }
 
+    private function belongsToCurrentTenant($user): bool
+    {
+        if ($user->isSuperAdmin()) {
+            return true;
+        }
+
+        $tenant = app(TenantContext::class)->get();
+
+        return $tenant !== null && $user->tenant_id === $tenant->id;
+    }
+
     private function userPayload(Request $request): JsonResponse
     {
         $user = $request->user();
+        $tenant = $user->tenant;
 
         return response()->json([
             'data' => [
@@ -51,10 +74,18 @@ class AdminAuthController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'phone' => $user->phone,
+                'role' => $user->role?->value,
+                'role_label' => $user->role?->label(),
+                'is_super_admin' => $user->isSuperAdmin(),
                 'role_title' => $user->role_title,
                 'bio' => $user->bio,
                 'avatar_path' => $user->avatar_path,
                 'created_at' => $user->created_at?->toIso8601String(),
+                'tenant' => $tenant === null ? null : [
+                    'id' => $tenant->id,
+                    'name' => $tenant->name,
+                    'slug' => $tenant->slug,
+                ],
             ],
         ]);
     }

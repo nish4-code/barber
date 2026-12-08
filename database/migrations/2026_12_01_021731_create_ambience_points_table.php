@@ -9,7 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('ambience_points', function (Blueprint $table) {
-            $table->id();
+            $table->ulid('id')->primary();
+            $table->foreignUlid('tenant_id')->constrained()->cascadeOnDelete();
             $table->string('title');
             $table->string('subtitle');
             $table->unsignedSmallInteger('sort_order')->default(0);

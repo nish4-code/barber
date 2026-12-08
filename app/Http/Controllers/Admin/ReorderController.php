@@ -28,7 +28,7 @@ class ReorderController extends Controller
         $validated = $request->validate([
             'resource' => ['required', 'string', Rule::in(array_keys($models))],
             'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['required', 'integer'],
+            'ids.*' => ['required', 'string'],
         ]);
 
         $modelClass = $models[$validated['resource']];

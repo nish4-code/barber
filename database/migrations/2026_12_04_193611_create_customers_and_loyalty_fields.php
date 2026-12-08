@@ -9,18 +9,20 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('customers', function (Blueprint $table): void {
-            $table->id();
+            $table->ulid('id')->primary();
+            $table->foreignUlid('tenant_id')->constrained()->cascadeOnDelete();
             $table->string('name', 120);
             $table->string('phone', 30);
-            $table->string('phone_normalized', 30)->unique();
+            $table->string('phone_normalized', 30);
             $table->string('email', 160)->nullable();
             $table->text('notes')->nullable();
             $table->boolean('is_vip')->default(false);
+            $table->unique(['tenant_id', 'phone_normalized']);
             $table->timestamps();
         });
 
         Schema::table('bookings', function (Blueprint $table): void {
-            $table->foreignId('customer_id')->nullable()->after('service_id')->constrained()->nullOnDelete();
+            $table->foreignUlid('customer_id')->nullable()->after('service_id')->constrained()->nullOnDelete();
             $table->decimal('original_price', 8, 2)->nullable()->after('notes');
             $table->unsignedTinyInteger('discount_percent')->default(0)->after('original_price');
             $table->decimal('discount_amount', 8, 2)->default(0)->after('discount_percent');

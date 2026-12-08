@@ -71,6 +71,34 @@ class LandingPageTest extends TestCase
             ->assertSee('data-design="salon"', false);
     }
 
+    public function test_landing_supports_the_bold_design(): void
+    {
+        ShopSetting::factory()->create(['design' => 'bold']);
+
+        $content = app(LandingPageContent::class)->build();
+
+        $this->assertSame('bold', $content['design']);
+        $this->assertSame('/images/bold-hero.jpg', $content['images']['hero']);
+
+        $this->get(route('landing'))
+            ->assertOk()
+            ->assertSee('data-design="bold"', false);
+    }
+
+    public function test_landing_supports_the_minimal_design(): void
+    {
+        ShopSetting::factory()->create(['design' => 'minimal']);
+
+        $content = app(LandingPageContent::class)->build();
+
+        $this->assertSame('minimal', $content['design']);
+        $this->assertSame('/images/minimal-hero.jpg', $content['images']['hero']);
+
+        $this->get(route('landing'))
+            ->assertOk()
+            ->assertSee('data-design="minimal"', false);
+    }
+
     public function test_salon_design_preserves_custom_uploaded_images(): void
     {
         ShopSetting::factory()->create([

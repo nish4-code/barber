@@ -16,7 +16,7 @@ class StoreAdminBooking extends FormRequest
     public function rules(): array
     {
         return [
-            'service_id' => ['required', 'integer', 'exists:services,id'],
+            'service_id' => ['required', 'string', 'exists:services,id'],
             'date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'time' => ['required', 'date_format:H:i'],
             'customer_name' => ['required', 'string', 'max:120'],

@@ -53,6 +53,106 @@
     --color-blush: #f0d5da;
 }
 
+:root[data-design='minimal'] {
+    --font-sans: 'Jost', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+    --color-ink: #f5f3ee;
+    --color-ink-deep: #ebe7df;
+    --color-surface: #fffdf9;
+    --color-cream: #262420;
+    --color-paper: #5f5a51;
+    --color-rust: #9c5567;
+    --color-copper: #8a6a4f;
+    --color-copper-hover: #a17e5f;
+    --color-peach: #8a6a4f;
+    --color-peach-soft: #a17e5f;
+    --color-stone-muted: #7c766b;
+    --color-stone-dim: #8b857a;
+    --color-stone-faint: #a9a296;
+    --color-on-accent: #fffdf9;
+    --color-on-image: #fffdf9;
+    --color-sage: #8b9784;
+    --color-blush: #efe5e0;
+}
+
+:root[data-design='bold'] {
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --color-ink: #0d0c0b;
+    --color-ink-deep: #151311;
+    --color-surface: #211d1a;
+    --color-cream: #f7f1e9;
+    --color-paper: #b7aca0;
+    --color-rust: #e04d1f;
+    --color-copper: #ff5a1f;
+    --color-copper-hover: #ff7a45;
+    --color-peach: #ff9461;
+    --color-peach-soft: #ffb08a;
+    --color-stone-muted: #9b9086;
+    --color-stone-dim: #8a7f75;
+    --color-stone-faint: #6f665e;
+    --color-on-accent: #0d0c0b;
+    --color-on-image: #f7f1e9;
+}
+
+:root[data-design='editorial'] {
+    --font-sans: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+:root[data-design='bento'] {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root[data-design='vintage'] {
+    --font-sans: 'Lora', Georgia, 'Times New Roman', serif;
+    --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+    --font-serif: 'Cinzel', Georgia, 'Times New Roman', serif;
+}
+
+:root[data-design='split'] {
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Syne', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Syne', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root[data-design='zen'] {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+}
+
+:root[data-design='brutalist'] {
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Archivo Black', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+:root[data-design='glass'] {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root[data-design='retro'] {
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Fraunces', Georgia, serif;
+}
+
+:root[data-design='gallery'] {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Familjen Grotesk', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root[data-design='horizon'] {
+    --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+}
+
 @layer base {
     * {
         scrollbar-width: thin;
@@ -69,12 +169,39 @@
         color: var(--color-cream);
         font-family: var(--font-sans);
         overflow-x: hidden;
-        background-image: radial-gradient(900px circle at 85% -5%, rgb(255 122 46 / 0.14), transparent 60%), radial-gradient(800px circle at 0% 45%, rgb(255 160 90 / 0.07), transparent 60%);
+        background-image: radial-gradient(900px circle at 85% -5%, color-mix(in srgb, var(--color-copper) 14%, transparent), transparent 60%), radial-gradient(800px circle at 0% 45%, color-mix(in srgb, var(--color-peach) 8%, transparent), transparent 60%);
         background-attachment: fixed;
     }
 
     :root[data-design='salon'] body {
-        background-image: radial-gradient(900px circle at 88% -6%, rgb(168 95 114 / 0.16), transparent 60%), radial-gradient(760px circle at 0% 42%, rgb(127 141 120 / 0.14), transparent 62%), linear-gradient(180deg, #fbf6f7 0%, #f7f1f3 45%, #f4eef0 100%);
+        background-image: radial-gradient(900px circle at 88% -6%, color-mix(in srgb, var(--color-copper) 16%, transparent), transparent 60%), radial-gradient(760px circle at 0% 42%, color-mix(in srgb, var(--color-sage) 14%, transparent), transparent 62%), linear-gradient(180deg, var(--color-ink-deep) 0%, var(--color-ink) 45%, var(--color-ink-deep) 100%);
+    }
+
+    :root[data-design='minimal'] body {
+        background-image: linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-deep) 60%, var(--color-ink) 100%);
+        background-attachment: fixed;
+    }
+
+    :root[data-design='bold'] body {
+        background-image: radial-gradient(700px circle at 100% 0%, color-mix(in srgb, var(--color-copper) 18%, transparent), transparent 60%), linear-gradient(180deg, var(--color-ink-deep) 0%, var(--color-ink) 100%);
+        background-attachment: fixed;
+    }
+
+    :root[data-design='editorial'] body,
+    :root[data-design='bento'] body,
+    :root[data-design='zen'] body,
+    :root[data-design='split'] body,
+    :root[data-design='brutalist'] body,
+    :root[data-design='glass'] body,
+    :root[data-design='retro'] body,
+    :root[data-design='gallery'] body,
+    :root[data-design='horizon'] body {
+        background-image: none;
+    }
+
+    :root[data-design='vintage'] body {
+        background-image: radial-gradient(800px circle at 50% 0%, color-mix(in srgb, var(--color-copper) 10%, transparent), transparent 65%);
+        background-attachment: fixed;
     }
 
     ::-webkit-scrollbar {
@@ -106,4 +233,24 @@
         radial-gradient(620px circle at 12% 8%, rgb(168 95 114 / 0.18), transparent 62%),
         radial-gradient(560px circle at 92% 26%, rgb(127 141 120 / 0.16), transparent 60%),
         radial-gradient(720px circle at 50% 110%, rgb(240 213 218 / 0.55), transparent 65%);
+}
+
+@keyframes bold-marquee {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.bold-marquee {
+    animation: bold-marquee 24s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bold-marquee {
+        animation: none;
+    }
 }

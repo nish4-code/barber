@@ -9,7 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('portfolio_items', function (Blueprint $table) {
-            $table->id();
+            $table->ulid('id')->primary();
+            $table->foreignUlid('tenant_id')->constrained()->cascadeOnDelete();
             $table->string('title', 120);
             $table->string('category', 60);
             $table->string('image_path', 255);

@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\BookingStatus;
+use App\Models\Concerns\BelongsToTenant;
+use App\Models\Concerns\HasUlid;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,13 +12,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'service_id', 'customer_id', 'customer_name', 'customer_phone', 'customer_email',
+    'tenant_id', 'service_id', 'customer_id', 'customer_name', 'customer_phone', 'customer_email',
     'starts_at', 'ends_at', 'status', 'notes',
     'original_price', 'discount_percent', 'discount_amount', 'final_price', 'discount_reason',
 ])]
 class Booking extends Model
 {
-    use HasFactory;
+    use BelongsToTenant, HasFactory, HasUlid;
 
     protected function casts(): array
     {

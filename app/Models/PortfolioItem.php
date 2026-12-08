@@ -2,15 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
+use App\Models\Concerns\HasUlid;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['title', 'category', 'image_path', 'is_active', 'sort_order'])]
+#[Fillable(['tenant_id', 'title', 'category', 'image_path', 'is_active', 'sort_order'])]
 class PortfolioItem extends Model
 {
-    use HasFactory;
+    use BelongsToTenant, HasFactory, HasUlid;
 
     protected function casts(): array
     {

@@ -13,7 +13,7 @@ class AvailabilityController extends Controller
     public function __invoke(Request $request, AvailabilityService $availability): JsonResponse
     {
         $validated = $request->validate([
-            'service_id' => ['required', 'integer', 'exists:services,id'],
+            'service_id' => ['required', 'string', 'exists:services,id'],
             'date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
         ]);
 

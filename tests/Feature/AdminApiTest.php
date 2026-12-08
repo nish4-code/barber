@@ -109,6 +109,32 @@ class AdminApiTest extends TestCase
         $this->assertSame('NAVAJA NEGRA', $settings->fresh()->brand_full);
     }
 
+    public function test_tenant_admin_cannot_change_the_landing_theme(): void
+    {
+        $settings = ShopSetting::factory()->create([
+            'design' => 'barber',
+            'theme_preset' => 'classic',
+            'primary_color' => '#ff7a2e',
+            'accent_color' => '#c4552f',
+        ]);
+        $payload = collect($settings->toArray())->except(['id', 'created_at', 'updated_at'])->all();
+        $payload['theme_preset'] = 'noir';
+        $payload['design'] = 'salon';
+        $payload['primary_color'] = '#000000';
+        $payload['accent_color'] = '#ffffff';
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->putJson('/api/v1/admin/settings', $payload)
+            ->assertOk();
+
+        $settings->refresh();
+
+        $this->assertSame('classic', $settings->theme_preset);
+        $this->assertSame('barber', $settings->design);
+        $this->assertSame('#ff7a2e', $settings->primary_color);
+        $this->assertSame('#c4552f', $settings->accent_color);
+    }
+
     public function test_admin_can_update_booking_status(): void
     {
         $booking = Booking::factory()->create();

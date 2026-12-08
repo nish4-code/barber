@@ -9,7 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('blocked_slots', function (Blueprint $table) {
-            $table->id();
+            $table->ulid('id')->primary();
+            $table->foreignUlid('tenant_id')->constrained()->cascadeOnDelete();
             $table->date('date');
             $table->boolean('is_full_day')->default(true);
             $table->time('starts_at_time')->nullable();

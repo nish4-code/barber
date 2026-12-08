@@ -29,7 +29,7 @@ class BookingController extends Controller
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:80'],
             'status' => ['nullable', Rule::enum(BookingStatus::class)],
-            'service_id' => ['nullable', 'integer', 'exists:services,id'],
+            'service_id' => ['nullable', 'string', 'exists:services,id'],
             'date' => ['nullable', 'date_format:Y-m-d'],
             'scope' => ['nullable', 'in:upcoming,today,past'],
             'per_page' => ['nullable', 'integer', 'in:10,15,25,50'],
@@ -48,17 +48,17 @@ class BookingController extends Controller
             ])
             ->when($search !== '', function ($query) use ($search) {
                 $pattern = '%'.$search.'%';
-                $numericId = ltrim($search, '#');
+                $idSearch = ltrim($search, '#');
 
-                $query->where(function ($builder) use ($pattern, $numericId) {
+                $query->where(function ($builder) use ($pattern, $idSearch) {
                     $builder
                         ->where('customer_name', 'like', $pattern)
                         ->orWhere('customer_phone', 'like', $pattern)
                         ->orWhere('customer_email', 'like', $pattern)
                         ->orWhere('notes', 'like', $pattern);
 
-                    if (ctype_digit($numericId)) {
-                        $builder->orWhere('id', (int) $numericId);
+                    if (strlen($idSearch) === 26) {
+                        $builder->orWhere('id', $idSearch);
                     }
                 });
             })
