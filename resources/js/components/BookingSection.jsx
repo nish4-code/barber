@@ -791,7 +791,8 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
                                         {customer.customer_phone} si hay algún cambio.
                                     </p>
                                     <span className={`mt-5 border border-cream/20 px-3 py-1.5 font-sans text-[12px] font-medium tracking-[0.05em] text-copper ${isSalon ? 'rounded-full' : ''}`}>
-                                        {copy.numberPrefix} {confirmedBooking.id}
+                                        {copy.numberPrefix}{' '}
+                                        {confirmedBooking.reference_code ?? String(confirmedBooking.id).slice(-6).toUpperCase()}
                                     </span>
                                     {confirmedBooking.discount_percent > 0 && (
                                         <span className="mt-3 text-[12px] text-copper">

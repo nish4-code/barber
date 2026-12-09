@@ -812,7 +812,9 @@ export function BookingsPage() {
                     {selectedBooking && (
                         <div className="grid gap-4">
                             <DialogHeader>
-                                <DialogTitle>Reserva #{selectedBooking.id}</DialogTitle>
+                                <DialogTitle>
+                                    Reserva #{selectedBooking.reference_code ?? String(selectedBooking.id).slice(-6).toUpperCase()}
+                                </DialogTitle>
                                 <DialogDescription>
                                     Reprograma el horario, edita observaciones o avisa al cliente.
                                 </DialogDescription>

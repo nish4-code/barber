@@ -38,6 +38,7 @@ class BookingResource extends JsonResource
 
         return [
             'id' => $this->id,
+            'reference_code' => strtoupper(substr((string) $this->id, -6)),
             'service_id' => $this->service_id,
             'service_name' => $this->whenLoaded('service', fn () => $this->service->name),
             'service_price' => $servicePrice,

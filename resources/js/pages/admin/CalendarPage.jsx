@@ -682,7 +682,7 @@ export function CalendarPage() {
                                     <Badge variant="secondary">{bookingStatusLabels[selectedBooking.status]}</Badge>
                                 </DialogTitle>
                                 <DialogDescription>
-                                    Reserva #{selectedBooking.id} · {formatTime(selectedBooking.starts_at)} –{' '}
+                                    Reserva #{selectedBooking.reference_code ?? String(selectedBooking.id).slice(-6).toUpperCase()} · {formatTime(selectedBooking.starts_at)} –{' '}
                                     {formatTime(selectedBooking.ends_at)}
                                 </DialogDescription>
                             </DialogHeader>

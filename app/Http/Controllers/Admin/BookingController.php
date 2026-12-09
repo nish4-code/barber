@@ -57,8 +57,8 @@ class BookingController extends Controller
                         ->orWhere('customer_email', 'like', $pattern)
                         ->orWhere('notes', 'like', $pattern);
 
-                    if (strlen($idSearch) === 26) {
-                        $builder->orWhere('id', $idSearch);
+                    if (strlen($idSearch) >= 4 && preg_match('/^[0-9a-zA-Z]+$/', $idSearch) === 1) {
+                        $builder->orWhere('id', 'like', '%'.strtolower($idSearch));
                     }
                 });
             })
