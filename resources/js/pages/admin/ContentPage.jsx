@@ -19,15 +19,6 @@ const settingsSections = {
         { name: 'brand_top', label: 'Marca (línea superior)' },
         { name: 'brand_bottom', label: 'Marca (línea inferior)' },
         { name: 'brand_full', label: 'Nombre completo' },
-        {
-            name: 'design',
-            label: 'Diseño de la landing',
-            type: 'select',
-            options: [
-                { value: 'barber', label: 'Barbería' },
-                { value: 'salon', label: 'Salón de belleza' },
-            ],
-        },
         { name: 'category', label: 'Categoría' },
         { name: 'city', label: 'Ciudad' },
         { name: 'since_label', label: 'Texto de fundación' },
@@ -52,19 +43,10 @@ const settingsSections = {
         { name: 'instagram', label: 'Instagram' },
         { name: 'slot_interval_minutes', label: 'Intervalo entre citas (minutos)', type: 'number' },
     ],
-};
-
-const defaultDesignImages = {
-    barber: {
-        hero_image_path: '/images/hero-barber.jpg',
-        ambience_image_path: '/images/ambience-detail.jpg',
-        space_image_path: '/images/space-interior.jpg',
-    },
-    salon: {
-        hero_image_path: '/images/salon-hero.jpg',
-        ambience_image_path: '/images/salon-ambience.jpg',
-        space_image_path: '/images/salon-space.jpg',
-    },
+    loyalty: [
+        { name: 'loyalty_visits_threshold', label: 'Visitas completadas para ser Cliente frecuente', type: 'number' },
+        { name: 'loyalty_discount_percent', label: 'Descuento automático para frecuentes y VIP (%)', type: 'number' },
+    ],
 };
 
 const imageFields = [
@@ -76,20 +58,24 @@ const imageFields = [
 const ambienceFields = [
     { name: 'title', label: 'Título', type: 'text' },
     { name: 'subtitle', label: 'Subtítulo', type: 'text' },
-    { name: 'sort_order', label: 'Orden', type: 'number' },
 ];
 
 const navLinkFields = [
     { name: 'label', label: 'Texto', type: 'text' },
     { name: 'href', label: 'Destino (ancla o URL)', type: 'text' },
-    { name: 'sort_order', label: 'Orden', type: 'number' },
     { name: 'is_active', label: 'Visible', type: 'switch' },
 ];
 
 const testimonialFields = [
     { name: 'quote', label: 'Cita', type: 'textarea' },
     { name: 'author_label', label: 'Autor', type: 'text' },
-    { name: 'sort_order', label: 'Orden', type: 'number' },
+    { name: 'is_active', label: 'Visible', type: 'switch' },
+];
+
+const portfolioFields = [
+    { name: 'title', label: 'Título del trabajo', type: 'text' },
+    { name: 'category', label: 'Categoría', type: 'text' },
+    { name: 'image_path', label: 'Fotografía', type: 'image', fullWidth: true },
     { name: 'is_active', label: 'Visible', type: 'switch' },
 ];
 
@@ -149,20 +135,7 @@ function LandingSettingsCard() {
 
     const updateSetting = (name, value) =>
         setSettings((previous) => {
-            const next = { ...previous, [name]: value };
-
-            if (name === 'design' && defaultDesignImages[value]) {
-                const targetDefaults = defaultDesignImages[value];
-
-                for (const field of imageFields) {
-                    const knownDefaults = Object.values(defaultDesignImages).map((set) => set[field.name]);
-                    if (!previous[field.name] || knownDefaults.includes(previous[field.name])) {
-                        next[field.name] = targetDefaults[field.name];
-                    }
-                }
-            }
-
-            return next;
+            return { ...previous, [name]: value };
         });
 
     const saveSettings = async () => {
@@ -172,6 +145,8 @@ function LandingSettingsCard() {
             const payload = await apiPut('/api/v1/admin/settings', {
                 ...settings,
                 slot_interval_minutes: Number(settings.slot_interval_minutes),
+                loyalty_visits_threshold: Number(settings.loyalty_visits_threshold ?? 5),
+                loyalty_discount_percent: Number(settings.loyalty_discount_percent ?? 10),
             });
             setSettings(payload.data);
             toast.success('Contenido guardado.');
@@ -183,18 +158,18 @@ function LandingSettingsCard() {
     };
 
     return (
-        <Card>
-            <CardHeader className="flex flex-row items-start justify-between gap-4">
+        <Card className="min-w-0">
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div className="grid gap-1.5">
                     <CardTitle>Información general</CardTitle>
                     <CardDescription>Textos, contacto e imágenes que se muestran en la landing.</CardDescription>
                 </div>
-                <Button onClick={saveSettings} disabled={isSaving || settings === null}>
+                <Button onClick={saveSettings} disabled={isSaving || settings === null} className="w-full sm:w-auto">
                     {isSaving ? <LoaderCircle className="animate-spin" /> : <Save />}
                     Guardar
                 </Button>
             </CardHeader>
-            <CardContent>
+            <CardContent className="min-w-0">
                 {settings === null ? (
                     <div className="grid gap-3">
                         <Skeleton className="h-10 w-full" />
@@ -202,21 +177,29 @@ function LandingSettingsCard() {
                         <Skeleton className="h-10 w-full" />
                     </div>
                 ) : (
-                    <Tabs defaultValue="brand">
-                        <TabsList className="mb-4 flex h-auto flex-wrap">
-                            <TabsTrigger value="brand">Marca</TabsTrigger>
-                            <TabsTrigger value="texts">Textos</TabsTrigger>
-                            <TabsTrigger value="contact">Contacto y horarios</TabsTrigger>
-                            <TabsTrigger value="images">Imágenes</TabsTrigger>
-                        </TabsList>
+                    <Tabs defaultValue="brand" className="min-w-0">
+                        <div className="mb-4 max-w-full overflow-x-auto">
+                            <TabsList className="inline-flex h-auto w-max min-w-full sm:w-auto">
+                                <TabsTrigger value="brand">Marca</TabsTrigger>
+
+                                <TabsTrigger value="texts">Textos</TabsTrigger>
+                                <TabsTrigger value="contact">Contacto y horarios</TabsTrigger>
+                                <TabsTrigger value="loyalty">Fidelización</TabsTrigger>
+                                <TabsTrigger value="images">Imágenes</TabsTrigger>
+                            </TabsList>
+                        </div>
                         <TabsContent value="brand">
                             <SettingsFields fields={settingsSections.brand} values={settings} onChange={updateSetting} />
                         </TabsContent>
+
                         <TabsContent value="texts">
                             <SettingsFields fields={settingsSections.texts} values={settings} onChange={updateSetting} />
                         </TabsContent>
                         <TabsContent value="contact">
                             <SettingsFields fields={settingsSections.contact} values={settings} onChange={updateSetting} />
+                        </TabsContent>
+                        <TabsContent value="loyalty">
+                            <SettingsFields fields={settingsSections.loyalty} values={settings} onChange={updateSetting} />
                         </TabsContent>
                         <TabsContent value="images">
                             <div className="grid gap-6 md:grid-cols-3">
@@ -239,26 +222,68 @@ function LandingSettingsCard() {
 
 export function ContentPage() {
     return (
-        <div className="grid gap-6">
+        <div className="grid min-w-0 gap-6">
             <LandingSettingsCard />
 
-            <Tabs defaultValue="ambience">
-                <TabsList className="mb-4">
-                    <TabsTrigger value="ambience">Puntos del ambiente</TabsTrigger>
-                    <TabsTrigger value="nav">Menú</TabsTrigger>
-                    <TabsTrigger value="testimonials">Testimonios</TabsTrigger>
-                </TabsList>
+            <Tabs defaultValue="portfolio" className="min-w-0">
+                <div className="mb-4 max-w-full overflow-x-auto">
+                    <TabsList className="inline-flex h-auto w-max min-w-full sm:w-auto">
+                        <TabsTrigger value="portfolio">Trabajos y resultados</TabsTrigger>
+                        <TabsTrigger value="ambience">Puntos del ambiente</TabsTrigger>
+                        <TabsTrigger value="nav">Menú</TabsTrigger>
+                        <TabsTrigger value="testimonials">Testimonios</TabsTrigger>
+                    </TabsList>
+                </div>
+                <TabsContent value="portfolio">
+                    <CollectionEditor
+                        title="Trabajos y resultados"
+                        description="Galería de resultados que aparece debajo de la introducción en la landing."
+                        endpoint="/api/v1/admin/portfolio-items"
+                        reorderResource="portfolio-items"
+                        itemLabel="Trabajo"
+                        fields={portfolioFields}
+                        columns={[
+                            {
+                                header: 'Foto',
+                                render: (item) => (
+                                    <img
+                                        src={item.image_path}
+                                        alt={item.title}
+                                        className="size-12 rounded-md border object-cover"
+                                    />
+                                ),
+                            },
+                            { header: 'Título', render: (item) => <span className="font-medium">{item.title}</span> },
+                            { header: 'Categoría', render: (item) => item.category },
+                            {
+                                header: 'Estado',
+                                render: (item) => (
+                                    <Badge variant={item.is_active ? 'default' : 'secondary'}>
+                                        {item.is_active ? 'Visible' : 'Oculto'}
+                                    </Badge>
+                                ),
+                            },
+                        ]}
+                        emptyValues={{
+                            title: '',
+                            category: '',
+                            image_path: '/images/salon-work-1.jpg',
+                            sort_order: 0,
+                            is_active: true,
+                        }}
+                    />
+                </TabsContent>
                 <TabsContent value="ambience">
                     <CollectionEditor
                         title="Puntos del ambiente"
                         description="Lista que aparece junto a la fotografía del ambiente."
                         endpoint="/api/v1/admin/ambience-points"
+                        reorderResource="ambience-points"
                         itemLabel="Punto"
                         fields={ambienceFields}
                         columns={[
                             { header: 'Título', render: (point) => <span className="font-medium">{point.title}</span> },
                             { header: 'Subtítulo', render: (point) => point.subtitle },
-                            { header: 'Orden', render: (point) => point.sort_order },
                         ]}
                         emptyValues={{ title: '', subtitle: '', sort_order: 0 }}
                     />
@@ -268,6 +293,7 @@ export function ContentPage() {
                         title="Enlaces del menú"
                         description="Navegación de la barra superior."
                         endpoint="/api/v1/admin/nav-links"
+                        reorderResource="nav-links"
                         itemLabel="Enlace"
                         fields={navLinkFields}
                         columns={[
@@ -290,6 +316,7 @@ export function ContentPage() {
                         title="Testimonios"
                         description="Se muestra el primero visible, según el orden."
                         endpoint="/api/v1/admin/testimonials"
+                        reorderResource="testimonials"
                         itemLabel="Testimonio"
                         fields={testimonialFields}
                         columns={[

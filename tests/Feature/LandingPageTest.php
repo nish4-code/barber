@@ -4,11 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\AmbiencePoint;
 use App\Models\NavLink;
+use App\Models\PortfolioItem;
 use App\Models\Service;
 use App\Models\ShopSetting;
 use App\Models\Testimonial;
+use App\Models\User;
 use App\Services\LandingPageContent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class LandingPageTest extends TestCase
@@ -68,6 +71,34 @@ class LandingPageTest extends TestCase
             ->assertSee('data-design="salon"', false);
     }
 
+    public function test_landing_supports_the_bold_design(): void
+    {
+        ShopSetting::factory()->create(['design' => 'bold']);
+
+        $content = app(LandingPageContent::class)->build();
+
+        $this->assertSame('bold', $content['design']);
+        $this->assertSame('/images/bold-hero.jpg', $content['images']['hero']);
+
+        $this->get(route('landing'))
+            ->assertOk()
+            ->assertSee('data-design="bold"', false);
+    }
+
+    public function test_landing_supports_the_minimal_design(): void
+    {
+        ShopSetting::factory()->create(['design' => 'minimal']);
+
+        $content = app(LandingPageContent::class)->build();
+
+        $this->assertSame('minimal', $content['design']);
+        $this->assertSame('/images/minimal-hero.jpg', $content['images']['hero']);
+
+        $this->get(route('landing'))
+            ->assertOk()
+            ->assertSee('data-design="minimal"', false);
+    }
+
     public function test_salon_design_preserves_custom_uploaded_images(): void
     {
         ShopSetting::factory()->create([
@@ -103,5 +134,46 @@ class LandingPageTest extends TestCase
 
         $this->assertSame('S/ 32', $content['services'][0]['price']);
         $this->assertSame('50 MIN', $content['services'][0]['duration']);
+    }
+
+    public function test_landing_includes_active_portfolio_items(): void
+    {
+        ShopSetting::factory()->create();
+        PortfolioItem::factory()->create(['title' => 'Balayage miel', 'category' => 'Color', 'is_active' => true]);
+        PortfolioItem::factory()->create(['title' => 'Trabajo oculto', 'category' => 'Otro', 'is_active' => false]);
+
+        $content = app(LandingPageContent::class)->build();
+
+        $this->assertCount(1, $content['portfolio']);
+        $this->assertSame('Balayage miel', $content['portfolio'][0]['title']);
+    }
+
+    public function test_media_route_serves_uploaded_public_files(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('landing/sample.txt', 'hello-media');
+
+        $this->get('/media/landing/sample.txt')
+            ->assertOk();
+
+        $this->get('/media/landing/missing.txt')
+            ->assertNotFound();
+    }
+
+    public function test_admin_can_reorder_collection_items(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $first = PortfolioItem::factory()->create(['title' => 'Primero', 'sort_order' => 1]);
+        $second = PortfolioItem::factory()->create(['title' => 'Segundo', 'sort_order' => 2]);
+
+        $this->actingAs($admin)
+            ->postJson('/api/v1/admin/reorder', [
+                'resource' => 'portfolio-items',
+                'ids' => [$second->id, $first->id],
+            ])
+            ->assertNoContent();
+
+        $this->assertSame(1, $second->fresh()->sort_order);
+        $this->assertSame(2, $first->fresh()->sort_order);
     }
 }

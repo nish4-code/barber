@@ -9,11 +9,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('business_hours', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedTinyInteger('day_of_week')->unique();
+            $table->ulid('id')->primary();
+            $table->foreignUlid('tenant_id')->constrained()->cascadeOnDelete();
+            $table->unsignedTinyInteger('day_of_week');
             $table->time('opens_at')->nullable();
             $table->time('closes_at')->nullable();
             $table->boolean('is_closed')->default(false);
+            $table->unique(['tenant_id', 'day_of_week']);
             $table->timestamps();
         });
     }

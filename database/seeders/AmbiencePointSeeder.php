@@ -10,9 +10,9 @@ class AmbiencePointSeeder extends Seeder
     public function run(): void
     {
         $points = [
-            ['title' => 'Consulta personal', 'subtitle' => 'Antes de cada servicio'],
-            ['title' => 'Acabado cuidado', 'subtitle' => 'Detalle hasta el último pelo'],
-            ['title' => 'Tu estilo', 'subtitle' => 'Siempre a tu manera'],
+            ['title' => 'Diagnóstico capilar', 'subtitle' => 'Evaluamos tu cabello antes de cada servicio'],
+            ['title' => 'Fórmulas botánicas', 'subtitle' => 'Productos suaves sin sulfatos agresivos'],
+            ['title' => 'Tu ritmo', 'subtitle' => 'Citas sin prisas y atención dedicada'],
         ];
 
         foreach ($points as $index => $point) {

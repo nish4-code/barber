@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UpdateShopSettings extends FormRequest
 {
@@ -18,7 +17,6 @@ class UpdateShopSettings extends FormRequest
             'brand_top' => ['required', 'string', 'max:60'],
             'brand_bottom' => ['required', 'string', 'max:60'],
             'brand_full' => ['required', 'string', 'max:120'],
-            'design' => ['required', 'string', Rule::in(['barber', 'salon'])],
             'category' => ['required', 'string', 'max:160'],
             'city' => ['required', 'string', 'max:80'],
             'since_label' => ['required', 'string', 'max:60'],
@@ -41,6 +39,8 @@ class UpdateShopSettings extends FormRequest
             'meta_description' => ['required', 'string', 'max:255'],
             'copyright_year' => ['required', 'digits:4'],
             'slot_interval_minutes' => ['required', 'integer', 'min:5', 'max:240'],
+            'loyalty_visits_threshold' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'loyalty_discount_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
         ];
     }
 }

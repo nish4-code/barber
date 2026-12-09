@@ -6,26 +6,57 @@ export class ApiError extends Error {
     }
 }
 
-const readCsrfToken = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+const readCookie = (name) => {
+    const prefix = `${name}=`;
+    const match = document.cookie
+        .split(';')
+        .map((part) => part.trim())
+        .find((part) => part.startsWith(prefix));
 
-export async function apiRequest(method, url, body) {
+    return match ? decodeURIComponent(match.slice(prefix.length)) : '';
+};
+
+const readMetaCsrfToken = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+
+const buildHeaders = (body) => {
     const isFormData = body instanceof FormData;
+    const xsrfToken = readCookie('XSRF-TOKEN');
     const headers = {
         Accept: 'application/json',
-        'X-CSRF-TOKEN': readCsrfToken(),
         'X-Requested-With': 'XMLHttpRequest',
     };
+
+    if (xsrfToken) {
+        headers['X-XSRF-TOKEN'] = xsrfToken;
+    } else {
+        headers['X-CSRF-TOKEN'] = readMetaCsrfToken();
+    }
 
     if (body !== undefined && !isFormData) {
         headers['Content-Type'] = 'application/json';
     }
 
-    const response = await fetch(url, {
+    return headers;
+};
+
+const executeFetch = (method, url, body) => {
+    const isFormData = body instanceof FormData;
+
+    return fetch(url, {
         method,
-        headers,
+        headers: buildHeaders(body),
         credentials: 'same-origin',
         body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
     });
+};
+
+export async function apiRequest(method, url, body) {
+    let response = await executeFetch(method, url, body);
+
+    if (response.status === 419) {
+        await fetch('/', { method: 'GET', credentials: 'same-origin' });
+        response = await executeFetch(method, url, body);
+    }
 
     if (response.status === 204) {
         return null;

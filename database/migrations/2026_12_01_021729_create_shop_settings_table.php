@@ -9,7 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('shop_settings', function (Blueprint $table) {
-            $table->id();
+            $table->ulid('id')->primary();
+            $table->foreignUlid('tenant_id')->constrained()->cascadeOnDelete();
+            $table->unique('tenant_id');
             $table->string('brand_top');
             $table->string('brand_bottom');
             $table->string('brand_full');

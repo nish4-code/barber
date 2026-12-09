@@ -19,13 +19,13 @@ class DemoBookingSeeder extends Seeder
         }
 
         $customers = collect([
-            ['Marco Ruiz', '+34 611 200 301'], ['Andrés Gil', '+34 622 311 402'], ['Luis Navarro', '+34 633 422 503'],
-            ['Daniel Ortega', '+34 644 533 604'], ['Pablo Serrano', '+34 655 644 705'], ['Javier Molina', '+34 666 755 806'],
-            ['Sergio Castro', '+34 677 866 907'], ['Álvaro Prieto', '+34 688 977 108'], ['Hugo Vidal', '+34 699 088 209'],
-            ['Iván Romero', '+34 610 199 310'], ['Mario Delgado', '+34 621 210 411'], ['Raúl Ibáñez', '+34 632 321 512'],
+            ['Camila Torres', '+51 981 200 301'], ['Valeria Mendoza', '+51 982 311 402'], ['Sofía Rojas', '+51 983 422 503'],
+            ['Lucía Vargas', '+51 984 533 604'], ['Martina Chávez', '+51 985 644 705'], ['Antonella Díaz', '+51 986 755 806'],
+            ['Isabella Paredes', '+51 987 866 907'], ['Renata Flores', '+51 988 977 108'], ['Paula Castillo', '+51 989 088 209'],
+            ['Gabriela Ríos', '+51 990 199 310'], ['Fernanda Morales', '+51 991 210 411'], ['Daniela Quispe', '+51 992 321 512'],
         ]);
 
-        $weights = [10, 11, 12, 13, 16, 17, 18, 19];
+        $weights = [10, 11, 12, 13, 15, 16, 17, 18];
         $today = CarbonImmutable::today();
 
         foreach (range(-60, 7) as $offset) {
@@ -35,7 +35,7 @@ class DemoBookingSeeder extends Seeder
                 continue;
             }
 
-            $perDay = $date->dayOfWeek >= 5 ? random_int(3, 6) : random_int(1, 4);
+            $perDay = $date->dayOfWeek >= 5 ? random_int(3, 5) : random_int(1, 3);
 
             for ($index = 0; $index < $perDay; $index++) {
                 $service = $services->random();

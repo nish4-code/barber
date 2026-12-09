@@ -169,6 +169,9 @@ export function BookingsPage() {
     const [notesDraft, setNotesDraft] = useState('');
     const [dateDraft, setDateDraft] = useState('');
     const [timeDraft, setTimeDraft] = useState('');
+    const [discountTypeDraft, setDiscountTypeDraft] = useState('percent');
+    const [discountValueDraft, setDiscountValueDraft] = useState('0');
+    const [discountReasonDraft, setDiscountReasonDraft] = useState('');
     const [notifyEmailDraft, setNotifyEmailDraft] = useState(false);
     const [isSavingDetails, setIsSavingDetails] = useState(false);
     const [isNewOpen, setIsNewOpen] = useState(false);
@@ -297,6 +300,10 @@ export function BookingsPage() {
         setNotesDraft(booking.notes ?? '');
         setDateDraft(formatInputDate(booking.starts_at));
         setTimeDraft(formatTimePart(booking.starts_at));
+        const isFixedAmount = (booking.discount_percent ?? 0) === 0 && (booking.discount_amount ?? 0) > 0;
+        setDiscountTypeDraft(isFixedAmount ? 'amount' : 'percent');
+        setDiscountValueDraft(String(isFixedAmount ? booking.discount_amount : (booking.discount_percent ?? 0)));
+        setDiscountReasonDraft(booking.discount_reason ?? '');
         setNotifyEmailDraft(false);
     };
 
@@ -313,6 +320,9 @@ export function BookingsPage() {
                 notes: notesDraft || null,
                 date: dateDraft,
                 time: timeDraft,
+                discount_percent: discountTypeDraft === 'percent' ? Number(discountValueDraft || 0) : 0,
+                discount_amount: discountTypeDraft === 'amount' ? Number(discountValueDraft || 0) : null,
+                discount_reason: discountReasonDraft || null,
                 notify_email: notifyEmailDraft,
             });
             toast.success(
@@ -389,8 +399,8 @@ export function BookingsPage() {
             </div>
 
             <div className="grid gap-3">
-                <div className="flex flex-wrap items-center gap-2.5">
-                    <div className="relative min-w-[220px] flex-1">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+                    <div className="relative sm:col-span-2 lg:min-w-[240px] lg:flex-1">
                         <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
                         <Input
                             type="search"
@@ -401,7 +411,7 @@ export function BookingsPage() {
                                 setSearchInput(event.target.value);
                                 setPage(1);
                             }}
-                            className="h-9 pr-8 pl-9"
+                            className="h-9 w-full pr-8 pl-9"
                         />
                         {searchInput && (
                             <button
@@ -426,7 +436,7 @@ export function BookingsPage() {
                             setPage(1);
                         }}
                     >
-                        <SelectTrigger className="h-9 w-[180px] text-xs" aria-label="Filtrar por servicio">
+                        <SelectTrigger className="h-9 w-full text-xs lg:w-[190px]" aria-label="Filtrar por servicio">
                             <SelectValue placeholder="Todos los servicios" />
                         </SelectTrigger>
                         <SelectContent>
@@ -442,7 +452,7 @@ export function BookingsPage() {
                     <Input
                         type="date"
                         aria-label="Filtrar por fecha"
-                        className="h-9 w-[150px]"
+                        className="h-9 w-full lg:w-[160px]"
                         value={dateFilter}
                         onChange={(event) => {
                             setDateFilter(event.target.value);
@@ -452,31 +462,39 @@ export function BookingsPage() {
                     />
 
                     {hasActiveFilters && (
-                        <Button type="button" variant="ghost" size="sm" className="h-9 text-xs" onClick={resetFilters}>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-9 w-full text-xs sm:col-span-2 lg:w-auto"
+                            onClick={resetFilters}
+                        >
                             <RotateCcw className="size-3.5" />
                             Limpiar filtros
                         </Button>
                     )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <Tabs
-                        value={statusFilter}
-                        onValueChange={(value) => {
-                            setStatusFilter(value);
-                            setPage(1);
-                        }}
-                    >
-                        <TabsList className="flex h-auto flex-wrap">
-                            <TabsTrigger value={allStatuses}>Todas</TabsTrigger>
-                            <TabsTrigger value="pending">Pendientes</TabsTrigger>
-                            <TabsTrigger value="confirmed">Confirmadas</TabsTrigger>
-                            <TabsTrigger value="completed">Completadas</TabsTrigger>
-                            <TabsTrigger value="cancelled">Canceladas</TabsTrigger>
-                        </TabsList>
-                    </Tabs>
+                <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="max-w-full overflow-x-auto">
+                        <Tabs
+                            value={statusFilter}
+                            onValueChange={(value) => {
+                                setStatusFilter(value);
+                                setPage(1);
+                            }}
+                        >
+                            <TabsList className="inline-flex h-auto w-max min-w-full sm:w-auto">
+                                <TabsTrigger value={allStatuses}>Todas</TabsTrigger>
+                                <TabsTrigger value="pending">Pendientes</TabsTrigger>
+                                <TabsTrigger value="confirmed">Confirmadas</TabsTrigger>
+                                <TabsTrigger value="completed">Completadas</TabsTrigger>
+                                <TabsTrigger value="cancelled">Canceladas</TabsTrigger>
+                            </TabsList>
+                        </Tabs>
+                    </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
                         {[
                             { value: 'upcoming', label: 'Próximas' },
                             { value: 'today', label: 'Hoy' },
@@ -513,7 +531,8 @@ export function BookingsPage() {
                             ))}
                         </div>
                     ) : (
-                        <Table>
+                        <div className="overflow-x-auto">
+                            <Table>
                             <TableHeader>
                                 <TableRow className="bg-muted/40 hover:bg-muted/40">
                                     <TableHead className="pl-5 text-xs font-medium">Cliente</TableHead>
@@ -540,9 +559,25 @@ export function BookingsPage() {
                                                     {getInitials(booking.customer_name)}
                                                 </span>
                                                 <div className="grid gap-0.5">
-                                                    <span className="font-medium leading-tight">
-                                                        {booking.customer_name}
-                                                    </span>
+                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                        <span className="font-medium leading-tight">
+                                                            {booking.customer_name}
+                                                        </span>
+                                                        {booking.is_vip_customer && (
+                                                            <Badge className="h-4 px-1.5 text-[10px]">VIP</Badge>
+                                                        )}
+                                                        {booking.is_frequent_customer && (
+                                                            <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">
+                                                                Frecuente · {booking.customer_visits_count}
+                                                            </Badge>
+                                                        )}
+                                                        {!booking.is_frequent_customer && booking.customer_visits_count > 0 && (
+                                                            <span className="text-muted-foreground text-[11px]">
+                                                                ({booking.customer_visits_count}{' '}
+                                                                {booking.customer_visits_count === 1 ? 'visita' : 'visitas'})
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                     <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs">
                                                         <Phone className="size-3" />
                                                         {booking.customer_phone}
@@ -554,9 +589,27 @@ export function BookingsPage() {
                                             <div className="grid gap-0.5">
                                                 <span className="font-medium">{booking.service_name}</span>
                                                 {booking.service_price !== undefined && (
-                                                    <span className="text-muted-foreground text-xs tabular-nums">
-                                                        {formatMoney(booking.service_price)}
-                                                    </span>
+                                                    <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
+                                                        {booking.discount_amount > 0 || booking.discount_percent > 0 ? (
+                                                            <>
+                                                                <span className="text-muted-foreground line-through">
+                                                                    {formatMoney(booking.original_price ?? booking.service_price)}
+                                                                </span>
+                                                                <span className="text-foreground font-medium">
+                                                                    {formatMoney(booking.final_price)}
+                                                                </span>
+                                                                <Badge variant="outline" className="h-4 px-1 text-[10px]">
+                                                                    {booking.discount_percent > 0
+                                                                        ? `-${booking.discount_percent}%`
+                                                                        : `-${formatMoney(booking.discount_amount)}`}
+                                                                </Badge>
+                                                            </>
+                                                        ) : (
+                                                            <span className="text-muted-foreground">
+                                                                {formatMoney(booking.final_price ?? booking.service_price)}
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                 )}
                                             </div>
                                         </TableCell>
@@ -650,7 +703,8 @@ export function BookingsPage() {
                                     </TableRow>
                                 ))}
                             </TableBody>
-                        </Table>
+                            </Table>
+                        </div>
                     )}
 
                     <div className="bg-muted/20 flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3">
@@ -811,6 +865,43 @@ export function BookingsPage() {
                                         type="time"
                                         value={timeDraft}
                                         onChange={(event) => setTimeDraft(event.target.value)}
+                                    />
+                                </div>
+                                <div className="grid gap-1.5">
+                                    <label htmlFor="booking-discount-value" className="text-xs font-medium">
+                                        Descuento
+                                    </label>
+                                    <div className="flex gap-2">
+                                        <Select value={discountTypeDraft} onValueChange={setDiscountTypeDraft}>
+                                            <SelectTrigger className="w-20 shrink-0" aria-label="Tipo de descuento">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="percent">%</SelectItem>
+                                                <SelectItem value="amount">S/</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        <Input
+                                            id="booking-discount-value"
+                                            type="number"
+                                            min={0}
+                                            max={discountTypeDraft === 'percent' ? 100 : undefined}
+                                            step={discountTypeDraft === 'amount' ? '0.50' : '1'}
+                                            value={discountValueDraft}
+                                            onChange={(event) => setDiscountValueDraft(event.target.value)}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="grid gap-1.5">
+                                    <label htmlFor="booking-discount-reason" className="text-xs font-medium">
+                                        Motivo del descuento
+                                    </label>
+                                    <Input
+                                        id="booking-discount-reason"
+                                        type="text"
+                                        placeholder="Ej. Cliente frecuente, cortesía..."
+                                        value={discountReasonDraft}
+                                        onChange={(event) => setDiscountReasonDraft(event.target.value)}
                                     />
                                 </div>
                             </div>

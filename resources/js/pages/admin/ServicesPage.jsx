@@ -20,8 +20,7 @@ const currencyOptions = [
 ];
 
 const serviceFields = [
-    { name: 'name', label: 'Nombre', type: 'text' },
-    { name: 'sort_order', label: 'Orden', type: 'number' },
+    { name: 'name', label: 'Nombre', type: 'text', fullWidth: true },
     { name: 'detail', label: 'Descripción corta', type: 'text', fullWidth: true },
     { name: 'duration_minutes', label: 'Duración (minutos)', type: 'number' },
     { name: 'price', label: 'Precio', type: 'number', step: '0.01' },
@@ -74,6 +73,7 @@ export function ServicesPage() {
             title="Servicios"
             description="Precios, duraciones y orden de la carta de servicios."
             endpoint="/api/v1/admin/services"
+            reorderResource="services"
             itemLabel="Servicio"
             fields={serviceFields}
             columns={serviceColumns}

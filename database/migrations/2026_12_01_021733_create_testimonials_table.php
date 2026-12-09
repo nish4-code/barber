@@ -9,7 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('testimonials', function (Blueprint $table) {
-            $table->id();
+            $table->ulid('id')->primary();
+            $table->foreignUlid('tenant_id')->constrained()->cascadeOnDelete();
             $table->text('quote');
             $table->string('author_label');
             $table->boolean('is_active')->default(true);

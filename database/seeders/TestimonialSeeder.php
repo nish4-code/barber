@@ -10,9 +10,9 @@ class TestimonialSeeder extends Seeder
     public function run(): void
     {
         Testimonial::query()->updateOrCreate(
-            ['author_label' => '— CLIENTE HABITUAL'],
+            ['author_label' => '— CLIENTA HABITUAL'],
             [
-                'quote' => '“El único sitio donde no me preguntan qué quiero. Ya lo saben.”',
+                'quote' => '“Salí con el cabello más luminoso que nunca. Se nota el cuidado y la calma en cada detalle.”',
                 'is_active' => true,
                 'sort_order' => 1,
             ],

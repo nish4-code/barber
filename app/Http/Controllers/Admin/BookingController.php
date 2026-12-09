@@ -11,6 +11,7 @@ use App\Mail\BookingRescheduledMail;
 use App\Models\Booking;
 use App\Models\Service;
 use App\Models\ShopSetting;
+use App\Services\CustomerLoyaltyService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -21,12 +22,14 @@ use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
 {
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request, CustomerLoyaltyService $loyalty): AnonymousResourceCollection
     {
+        $loyalty->syncUnlinkedBookings();
+
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:80'],
             'status' => ['nullable', Rule::enum(BookingStatus::class)],
-            'service_id' => ['nullable', 'integer', 'exists:services,id'],
+            'service_id' => ['nullable', 'string', 'exists:services,id'],
             'date' => ['nullable', 'date_format:Y-m-d'],
             'scope' => ['nullable', 'in:upcoming,today,past'],
             'per_page' => ['nullable', 'integer', 'in:10,15,25,50'],
@@ -37,20 +40,25 @@ class BookingController extends Controller
         $search = trim((string) ($filters['q'] ?? ''));
 
         $bookings = Booking::query()
-            ->with('service')
+            ->with([
+                'service',
+                'customer' => fn ($query) => $query->withCount([
+                    'bookings as completed_visits_count' => fn ($builder) => $builder->where('status', BookingStatus::Completed->value),
+                ]),
+            ])
             ->when($search !== '', function ($query) use ($search) {
                 $pattern = '%'.$search.'%';
-                $numericId = ltrim($search, '#');
+                $idSearch = ltrim($search, '#');
 
-                $query->where(function ($builder) use ($pattern, $numericId) {
+                $query->where(function ($builder) use ($pattern, $idSearch) {
                     $builder
                         ->where('customer_name', 'like', $pattern)
                         ->orWhere('customer_phone', 'like', $pattern)
                         ->orWhere('customer_email', 'like', $pattern)
                         ->orWhere('notes', 'like', $pattern);
 
-                    if (ctype_digit($numericId)) {
-                        $builder->orWhere('id', (int) $numericId);
+                    if (strlen($idSearch) === 26) {
+                        $builder->orWhere('id', $idSearch);
                     }
                 });
             })
@@ -73,7 +81,7 @@ class BookingController extends Controller
         return BookingResource::collection($bookings);
     }
 
-    public function store(StoreAdminBooking $request): BookingResource
+    public function store(StoreAdminBooking $request, CustomerLoyaltyService $loyalty): BookingResource
     {
         $validated = $request->validated();
         $service = Service::query()->findOrFail($validated['service_id']);
@@ -98,8 +106,41 @@ class BookingController extends Controller
             ]);
         }
 
+        $customer = $loyalty->findOrCreateFromBooking(
+            $validated['customer_name'],
+            $validated['customer_phone'],
+            $validated['customer_email'] ?? null,
+        );
+
+        $hasExplicitAmount = array_key_exists('discount_amount', $validated) && $validated['discount_amount'] !== null;
+        $hasExplicitPercent = array_key_exists('discount_percent', $validated) && $validated['discount_percent'] !== null;
+
+        if ($hasExplicitAmount && (float) $validated['discount_amount'] > 0) {
+            $pricing = $loyalty->calculatePricingByAmount(
+                (float) $service->price,
+                (float) $validated['discount_amount'],
+                $validated['discount_reason'] ?? null,
+            );
+        } elseif ($hasExplicitPercent) {
+            $pricing = $loyalty->calculatePricing(
+                (float) $service->price,
+                (int) $validated['discount_percent'],
+                $validated['discount_reason'] ?? null,
+            );
+        } elseif ($hasExplicitAmount) {
+            $pricing = $loyalty->calculatePricingByAmount((float) $service->price, 0, null);
+        } else {
+            $evaluation = $loyalty->evaluateByPhone($validated['customer_phone']);
+            $pricing = $loyalty->calculatePricing(
+                (float) $service->price,
+                $evaluation['qualifies_for_discount'] ? $evaluation['discount_percent'] : 0,
+                $evaluation['reason'],
+            );
+        }
+
         $booking = Booking::query()->create([
             'service_id' => $service->id,
+            'customer_id' => $customer->id,
             'customer_name' => $validated['customer_name'],
             'customer_phone' => $validated['customer_phone'],
             'customer_email' => $validated['customer_email'] ?? null,
@@ -107,12 +148,13 @@ class BookingController extends Controller
             'ends_at' => $endsAt,
             'status' => $validated['status'] ?? BookingStatus::Confirmed->value,
             'notes' => $validated['notes'] ?? null,
+            ...$pricing,
         ]);
 
-        return new BookingResource($booking->load('service'));
+        return new BookingResource($booking->load(['service', 'customer']));
     }
 
-    public function update(UpdateBooking $request, Booking $booking): BookingResource
+    public function update(UpdateBooking $request, Booking $booking, CustomerLoyaltyService $loyalty): BookingResource
     {
         $validated = $request->validated();
         $booking->load('service');
@@ -123,6 +165,37 @@ class BookingController extends Controller
             'status' => $validated['status'],
             'notes' => $validated['notes'] ?? null,
         ];
+
+        $hasAmount = array_key_exists('discount_amount', $validated) && $validated['discount_amount'] !== null;
+        $hasPercent = array_key_exists('discount_percent', $validated) && $validated['discount_percent'] !== null;
+
+        if ($hasAmount && (float) $validated['discount_amount'] > 0) {
+            $basePrice = (float) ($booking->original_price ?? $booking->service->price);
+            $attributes = [
+                ...$attributes,
+                ...$loyalty->calculatePricingByAmount(
+                    $basePrice,
+                    (float) $validated['discount_amount'],
+                    $validated['discount_reason'] ?? null,
+                ),
+            ];
+        } elseif ($hasPercent) {
+            $basePrice = (float) ($booking->original_price ?? $booking->service->price);
+            $attributes = [
+                ...$attributes,
+                ...$loyalty->calculatePricing(
+                    $basePrice,
+                    (int) $validated['discount_percent'],
+                    $validated['discount_reason'] ?? null,
+                ),
+            ];
+        } elseif ($hasAmount) {
+            $basePrice = (float) ($booking->original_price ?? $booking->service->price);
+            $attributes = [
+                ...$attributes,
+                ...$loyalty->calculatePricingByAmount($basePrice, 0, null),
+            ];
+        }
 
         if (! empty($validated['date']) && ! empty($validated['time'])) {
             $newStartsAt = CarbonImmutable::parse($validated['date'].' '.$validated['time']);

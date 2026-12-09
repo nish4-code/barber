@@ -14,6 +14,7 @@ import {
     Scissors,
     Sun,
     UserCog,
+    Users,
 } from 'lucide-react';
 import { AdminNotifications } from '@/components/admin/AdminNotifications';
 import { AdminSearch } from '@/components/admin/AdminSearch';
@@ -48,6 +49,7 @@ import { apiGet, apiPost } from '@/lib/api';
 import { BookingsPage } from '@/pages/admin/BookingsPage';
 import { CalendarPage } from '@/pages/admin/CalendarPage';
 import { ContentPage } from '@/pages/admin/ContentPage';
+import { CustomersPage } from '@/pages/admin/CustomersPage';
 import { DashboardPage } from '@/pages/admin/DashboardPage';
 import { HoursPage } from '@/pages/admin/HoursPage';
 import { LoginPage } from '@/pages/admin/LoginPage';
@@ -64,6 +66,7 @@ const sidebarGroups = [
             { id: 'dashboard', path: '/admin/resumen', label: 'Resumen', icon: LayoutDashboard, component: DashboardPage },
             { id: 'calendar', path: '/admin/calendario', label: 'Calendario', icon: CalendarRange, component: CalendarPage },
             { id: 'bookings', path: '/admin/reservas', label: 'Reservas', icon: CalendarDays, component: BookingsPage },
+            { id: 'customers', path: '/admin/clientes', label: 'Clientes', icon: Users, component: CustomersPage },
             { id: 'reports', path: '/admin/reportes', label: 'Reportes', icon: FileBarChart2, component: ReportsPage },
         ],
     },
@@ -105,8 +108,13 @@ const resolveSectionFromPath = (pathname) => {
 
 function AdminShell({ user, theme, onToggleTheme, onSetTheme, onUserUpdated, onLoggedOut }) {
     const [activeSectionId, setActiveSectionId] = useState(() => resolveSectionFromPath(window.location.pathname));
+    const [avatarFailed, setAvatarFailed] = useState(false);
     const activeSection = sections.find((section) => section.id === activeSectionId) ?? sections[0];
     const ActiveComponent = activeSection.component;
+
+    useEffect(() => {
+        setAvatarFailed(false);
+    }, [user?.avatar_path]);
 
     useEffect(() => {
         const currentNormalized = window.location.pathname.replace(/\/+$/, '');
@@ -150,7 +158,7 @@ function AdminShell({ user, theme, onToggleTheme, onSetTheme, onUserUpdated, onL
                     <div className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-md">
                         <Scissors className="size-4" />
                     </div>
-                    <span className="font-semibold">Barber Studio</span>
+                    <span className="font-semibold">Atelier Lumière</span>
                 </SidebarHeader>
                 <SidebarContent>
                     {sidebarGroups.map((group) => (
@@ -191,8 +199,8 @@ function AdminShell({ user, theme, onToggleTheme, onSetTheme, onUserUpdated, onL
                     </Button>
                 </SidebarFooter>
             </Sidebar>
-            <SidebarInset>
-                <header className="bg-background/95 sticky top-0 z-30 flex h-14 items-center gap-3 border-b px-4 backdrop-blur">
+            <SidebarInset className="min-w-0">
+                <header className="bg-background/95 sticky top-0 z-30 flex h-14 items-center gap-2 border-b px-3 backdrop-blur md:gap-3 md:px-4">
                     <SidebarTrigger />
                     <Separator orientation="vertical" className="h-5" />
                     <h1 className="hidden text-sm font-medium sm:block">{activeSection.label}</h1>
@@ -216,10 +224,11 @@ function AdminShell({ user, theme, onToggleTheme, onSetTheme, onUserUpdated, onL
                                     className="h-9 gap-2 rounded-full pr-2 pl-1"
                                     aria-label="Menú de cuenta"
                                 >
-                                    {user.avatar_path ? (
+                                    {user.avatar_path && !avatarFailed ? (
                                         <img
                                             src={user.avatar_path}
                                             alt={user.name}
+                                            onError={() => setAvatarFailed(true)}
                                             className="size-7 shrink-0 rounded-full object-cover"
                                         />
                                     ) : (
@@ -268,7 +277,7 @@ function AdminShell({ user, theme, onToggleTheme, onSetTheme, onUserUpdated, onL
                         </DropdownMenu>
                     </div>
                 </header>
-                <main className="p-4 md:p-6">
+                <main className="min-w-0 flex-1 overflow-x-hidden p-4 md:p-6">
                     <ActiveComponent
                         user={user}
                         theme={theme}

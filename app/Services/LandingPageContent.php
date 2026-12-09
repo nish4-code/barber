@@ -6,25 +6,14 @@ use App\Models\AmbiencePoint;
 use App\Models\BlockedSlot;
 use App\Models\BusinessHour;
 use App\Models\NavLink;
+use App\Models\PortfolioItem;
 use App\Models\Service;
 use App\Models\ShopSetting;
 use App\Models\Testimonial;
+use App\Support\LandingTheme;
 
 class LandingPageContent
 {
-    private const DEFAULT_IMAGES = [
-        'barber' => [
-            'hero' => '/images/hero-barber.jpg',
-            'ambience' => '/images/ambience-detail.jpg',
-            'space' => '/images/space-interior.jpg',
-        ],
-        'salon' => [
-            'hero' => '/images/salon-hero.jpg',
-            'ambience' => '/images/salon-ambience.jpg',
-            'space' => '/images/salon-space.jpg',
-        ],
-    ];
-
     public function build(): array
     {
         $settings = ShopSetting::current();
@@ -36,6 +25,8 @@ class LandingPageContent
             'brandBottom' => $settings->brand_bottom,
             'brandFull' => $settings->brand_full,
             'design' => $design,
+            'themePreset' => $settings->theme_preset,
+            'themeStyle' => $this->themeStyle($settings),
             'category' => $settings->category,
             'city' => $settings->city,
             'since' => $settings->since_label,
@@ -83,6 +74,15 @@ class LandingPageContent
                 ->map(fn (AmbiencePoint $point) => ['title' => $point->title, 'subtitle' => $point->subtitle])
                 ->values()
                 ->all(),
+            'portfolio' => PortfolioItem::query()->active()->ordered()->get()
+                ->map(fn (PortfolioItem $item) => [
+                    'id' => $item->id,
+                    'title' => $item->title,
+                    'category' => $item->category,
+                    'image' => $item->image_path,
+                ])
+                ->values()
+                ->all(),
             'services' => Service::query()->active()->ordered()->get()
                 ->map(fn (Service $service) => [
                     'id' => $service->id,
@@ -99,6 +99,61 @@ class LandingPageContent
         ];
     }
 
+    private function themeStyle(ShopSetting $settings): string
+    {
+        $presets = config('landing_presets.presets');
+        $presetKey = $settings->theme_preset !== null && isset($presets[$settings->theme_preset])
+            ? $settings->theme_preset
+            : LandingTheme::defaultPalette($settings->design);
+
+        if (! LandingTheme::isCompatible($settings->design, $presetKey)) {
+            $presetKey = LandingTheme::defaultPalette($settings->design);
+        }
+
+        $preset = $presets[$presetKey];
+
+        $palette = $preset['palette'];
+
+        $primary = $this->validHex($settings->primary_color) ?? $preset['primary'];
+        $accent = $this->validHex($settings->accent_color) ?? $preset['accent'];
+
+        $palette['copper'] = $primary;
+        $palette['copper_hover'] = $this->mixHex($primary, '#ffffff', 0.2);
+        $palette['rust'] = $accent;
+        $palette['peach'] = $this->mixHex($primary, '#ffffff', 0.35);
+        $palette['peach_soft'] = $this->mixHex($primary, '#ffffff', 0.55);
+
+        return collect($palette)
+            ->map(fn (string $value, string $key): string => '--color-'.str_replace('_', '-', $key).': '.$value.';')
+            ->values()
+            ->implode(' ');
+    }
+
+    private function validHex(?string $color): ?string
+    {
+        if ($color === null || preg_match('/^#[0-9a-fA-F]{6}$/', $color) !== 1) {
+            return null;
+        }
+
+        return $color;
+    }
+
+    private function mixHex(string $hex, string $target, float $weight): string
+    {
+        $source = ltrim($hex, '#');
+        $destination = ltrim($target, '#');
+        $channels = [];
+
+        foreach ([0, 2, 4] as $offset) {
+            $from = hexdec(substr($source, $offset, 2));
+            $to = hexdec(substr($destination, $offset, 2));
+            $mixed = (int) round($from * (1 - $weight) + $to * $weight);
+            $channels[] = str_pad(dechex(max(0, min(255, $mixed))), 2, '0', STR_PAD_LEFT);
+        }
+
+        return '#'.implode('', $channels);
+    }
+
     private function formatPrice(Service $service): string
     {
         $amount = rtrim(rtrim(number_format((float) $service->price, 2, '.', ''), '0'), '.');
@@ -112,8 +167,8 @@ class LandingPageContent
 
     private function resolveImage(?string $storedPath, string $slot, string $design): string
     {
-        $targetDefaults = self::DEFAULT_IMAGES[$design] ?? self::DEFAULT_IMAGES['barber'];
-        $knownDefaults = array_column(self::DEFAULT_IMAGES, $slot);
+        $targetDefaults = LandingTheme::images($design);
+        $knownDefaults = LandingTheme::allDefaultImages()[$slot] ?? [];
 
         if ($storedPath === null || $storedPath === '' || in_array($storedPath, $knownDefaults, true)) {
             return $targetDefaults[$slot];

@@ -114,9 +114,6 @@ export function ShopNavbar({ config, isMenuOpen, onToggleMenu, onNavigate }) {
                 </nav>
 
                 <div className="ml-auto mr-4 flex items-center gap-[26px] md:ml-0 md:mr-0">
-                    <span className="hidden font-sans text-[12px] font-medium tracking-[0.03em] text-cream lg:inline">
-                        {config.hours}
-                    </span>
                     <a
                         href="#reservar"
                         onClick={(event) => handleLinkClick(event, '#reservar')}

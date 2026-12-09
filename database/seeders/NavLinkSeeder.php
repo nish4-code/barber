@@ -11,7 +11,7 @@ class NavLinkSeeder extends Seeder
     {
         $links = [
             ['label' => 'Servicios', 'href' => '#servicios'],
-            ['label' => 'El ambiente', 'href' => '#ambiente'],
+            ['label' => 'El espacio', 'href' => '#ambiente'],
             ['label' => 'La casa', 'href' => '#casa'],
             ['label' => 'Reservar', 'href' => '#reservar'],
         ];

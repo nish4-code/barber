@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Ban, CalendarCheck2, CalendarOff, Clock, Copy, LoaderCircle, Plus, Save, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AlertCircle, Ban, CalendarCheck2, CalendarOff, Clock, Copy, LoaderCircle, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -61,8 +61,21 @@ const formatBlockDate = (dateKey) =>
         year: 'numeric',
     });
 
+const serializeHours = (entries) =>
+    JSON.stringify(
+        (entries ?? [])
+            .map((hour) => ({
+                day_of_week: hour.day_of_week,
+                is_closed: Boolean(hour.is_closed),
+                opens_at: hour.is_closed ? null : (hour.opens_at || null),
+                closes_at: hour.is_closed ? null : (hour.closes_at || null),
+            }))
+            .sort((a, b) => a.day_of_week - b.day_of_week)
+    );
+
 export function HoursPage() {
     const [hours, setHours] = useState(null);
+    const [savedHours, setSavedHours] = useState(null);
     const [blockedSlots, setBlockedSlots] = useState(null);
     const [isSaving, setIsSaving] = useState(false);
     const [isBlockDialogOpen, setIsBlockDialogOpen] = useState(false);
@@ -83,10 +96,40 @@ export function HoursPage() {
 
     useEffect(() => {
         apiGet('/api/v1/admin/business-hours')
-            .then((payload) => setHours(payload.data))
+            .then((payload) => {
+                setHours(payload.data);
+                setSavedHours(payload.data);
+            })
             .catch((error) => toast.error(error.message));
         loadBlockedSlots();
     }, [loadBlockedSlots]);
+
+    const hasUnsavedChanges = useMemo(
+        () => hours !== null && savedHours !== null && serializeHours(hours) !== serializeHours(savedHours),
+        [hours, savedHours]
+    );
+
+    useEffect(() => {
+        if (!hasUnsavedChanges) {
+            return undefined;
+        }
+
+        const handleBeforeUnload = (event) => {
+            event.preventDefault();
+            event.returnValue = '';
+        };
+
+        window.addEventListener('beforeunload', handleBeforeUnload);
+
+        return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+    }, [hasUnsavedChanges]);
+
+    const discardChanges = () => {
+        if (savedHours) {
+            setHours(savedHours);
+            toast.info('Cambios descartados.');
+        }
+    };
 
     const updateDay = (dayOfWeek, changes) =>
         setHours((previous) =>
@@ -101,7 +144,9 @@ export function HoursPage() {
                     : { ...hour, opens_at: sourceHour.opens_at, closes_at: sourceHour.closes_at }
             )
         );
-        toast.info(`Horario de ${weekdayNames[sourceHour.day_of_week]} aplicado a todos los días abiertos.`);
+        toast.info(
+            `Horario de ${weekdayNames[sourceHour.day_of_week]} copiado a los días abiertos. Pulsa "Guardar cambios" para aplicarlo.`
+        );
     };
 
     const saveHours = async () => {
@@ -112,12 +157,13 @@ export function HoursPage() {
                 hours: hours.map((hour) => ({
                     day_of_week: hour.day_of_week,
                     is_closed: hour.is_closed,
-                    opens_at: hour.is_closed ? null : hour.opens_at,
-                    closes_at: hour.is_closed ? null : hour.closes_at,
+                    opens_at: hour.is_closed ? null : (hour.opens_at || null),
+                    closes_at: hour.is_closed ? null : (hour.closes_at || null),
                 })),
             });
             setHours(payload.data);
-            toast.success('Horarios guardados.');
+            setSavedHours(payload.data);
+            toast.success('Horarios guardados en la base de datos.');
         } catch (error) {
             toast.error(error.message);
         } finally {
@@ -307,8 +353,8 @@ export function HoursPage() {
                                             onCheckedChange={(isOpen) =>
                                                 updateDay(dayOfWeek, {
                                                     is_closed: !isOpen,
-                                                    opens_at: isOpen ? (hour.opens_at ?? '10:00') : hour.opens_at,
-                                                    closes_at: isOpen ? (hour.closes_at ?? '20:00') : hour.closes_at,
+                                                    opens_at: isOpen ? (hour.opens_at || '10:00') : hour.opens_at,
+                                                    closes_at: isOpen ? (hour.closes_at || '20:00') : hour.closes_at,
                                                 })
                                             }
                                         />
@@ -382,6 +428,25 @@ export function HoursPage() {
                         ))}
                 </CardContent>
             </Card>
+
+            {hasUnsavedChanges && (
+                <div className="bg-background/95 sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 shadow-lg backdrop-blur">
+                    <div className="flex items-center gap-2.5 text-sm">
+                        <AlertCircle className="text-primary size-4 shrink-0" />
+                        <span className="font-medium">Tienes cambios de horario sin guardar.</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Button type="button" variant="outline" size="sm" onClick={discardChanges} disabled={isSaving}>
+                            <RotateCcw className="size-3.5" />
+                            Descartar
+                        </Button>
+                        <Button type="button" size="sm" onClick={saveHours} disabled={isSaving}>
+                            {isSaving ? <LoaderCircle className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
+                            Guardar cambios
+                        </Button>
+                    </div>
+                </div>
+            )}
 
             <Dialog open={isBlockDialogOpen} onOpenChange={setIsBlockDialogOpen}>
                 <DialogContent className="sm:max-w-md">
