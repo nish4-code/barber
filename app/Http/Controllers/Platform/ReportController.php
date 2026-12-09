@@ -74,7 +74,7 @@ class ReportController extends Controller
                 foreach ($chunk as $booking) {
                     fputcsv($output, [
                         $booking->tenant?->name,
-                        $booking->id,
+                        strtoupper(substr((string) $booking->id, -6)),
                         $booking->starts_at->format('Y-m-d'),
                         $booking->starts_at->format('H:i'),
                         $booking->customer_name,

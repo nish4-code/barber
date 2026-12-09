@@ -18,10 +18,11 @@ const toDateKey = (date) => {
     return `${date.getFullYear()}-${month}-${day}`;
 };
 
-const rangeForDays = (days) => {
-    const end = new Date();
+const rangeForDays = (days, forwardDays = 30) => {
     const start = new Date();
-    start.setDate(end.getDate() - (days - 1));
+    const end = new Date();
+    start.setDate(start.getDate() - (days - 1));
+    end.setDate(end.getDate() + forwardDays);
 
     return { from: toDateKey(start), to: toDateKey(end) };
 };
@@ -72,8 +73,12 @@ function RangeControls({ range, setRange, activePreset, setActivePreset }) {
                 className="h-9 w-full sm:w-[142px]"
                 value={range.from}
                 onChange={(event) => {
+                    const nextFrom = event.target.value;
                     setActivePreset(null);
-                    setRange((previous) => ({ ...previous, from: event.target.value }));
+                    setRange((previous) => ({
+                        from: nextFrom,
+                        to: previous.to && nextFrom > previous.to ? nextFrom : previous.to,
+                    }));
                 }}
             />
             <Input
@@ -82,8 +87,12 @@ function RangeControls({ range, setRange, activePreset, setActivePreset }) {
                 className="h-9 w-full sm:w-[142px]"
                 value={range.to}
                 onChange={(event) => {
+                    const nextTo = event.target.value;
                     setActivePreset(null);
-                    setRange((previous) => ({ ...previous, to: event.target.value }));
+                    setRange((previous) => ({
+                        from: previous.from && nextTo < previous.from ? nextTo : previous.from,
+                        to: nextTo,
+                    }));
                 }}
             />
         </div>
@@ -109,6 +118,7 @@ export function TenantDetail({ tenant, onBack, onOpenUsers }) {
     const [customers, setCustomers] = useState([]);
     const [bookings, setBookings] = useState([]);
     const [bookingStatus, setBookingStatus] = useState('all');
+    const [bookingSearch, setBookingSearch] = useState('');
     const [customerSearch, setCustomerSearch] = useState('');
     const [isLoadingSummary, setIsLoadingSummary] = useState(true);
     const [isLoadingBookings, setIsLoadingBookings] = useState(true);
@@ -142,17 +152,24 @@ export function TenantDetail({ tenant, onBack, onOpenUsers }) {
         setIsLoadingBookings(true);
 
         try {
-            const status = bookingStatus === 'all' ? '' : `&status=${bookingStatus}`;
-            const payload = await apiGet(
-                `/api/v1/platform/tenants/${tenant.id}/bookings?from=${range.from}&to=${range.to}&per_page=100${status}`
-            );
+            const params = new URLSearchParams({ per_page: '100' });
+
+            if (bookingStatus !== 'all') {
+                params.set('status', bookingStatus);
+            }
+
+            if (bookingSearch.trim() !== '') {
+                params.set('q', bookingSearch.trim());
+            }
+
+            const payload = await apiGet(`/api/v1/platform/tenants/${tenant.id}/bookings?${params.toString()}`);
             setBookings(payload.data);
         } catch (error) {
             toast.error(error.message);
         } finally {
             setIsLoadingBookings(false);
         }
-    }, [tenant.id, range.from, range.to, bookingStatus]);
+    }, [tenant.id, bookingStatus, bookingSearch]);
 
     useEffect(() => {
         loadSummary();
@@ -255,13 +272,13 @@ export function TenantDetail({ tenant, onBack, onOpenUsers }) {
                                 />
                             </div>
 
-                            <div className="grid gap-4 lg:grid-cols-2">
-                                <Card>
+                            <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+                                <Card className="min-w-0">
                                     <CardHeader>
                                         <CardTitle className="text-base">Servicios con más demanda</CardTitle>
                                         <CardDescription>Top de servicios en el periodo.</CardDescription>
                                     </CardHeader>
-                                    <CardContent>
+                                    <CardContent className="overflow-x-auto">
                                         <Table>
                                             <TableHeader>
                                                 <TableRow>
@@ -294,12 +311,12 @@ export function TenantDetail({ tenant, onBack, onOpenUsers }) {
                                     </CardContent>
                                 </Card>
 
-                                <Card>
+                                <Card className="min-w-0">
                                     <CardHeader>
                                         <CardTitle className="text-base">Últimas citas</CardTitle>
                                         <CardDescription>Movimiento reciente del negocio.</CardDescription>
                                     </CardHeader>
-                                    <CardContent>
+                                    <CardContent className="overflow-x-auto">
                                         <Table>
                                             <TableHeader>
                                                 <TableRow>
@@ -420,11 +437,20 @@ export function TenantDetail({ tenant, onBack, onOpenUsers }) {
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                         <div className="grid gap-1">
                             <h3 className="text-lg font-semibold tracking-tight">Reservas del negocio</h3>
-                            <p className="text-muted-foreground text-sm">{bookings.length} reservas en el periodo.</p>
+                            <p className="text-muted-foreground text-sm">{bookings.length} reservas registradas.</p>
                         </div>
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <div className="relative w-full sm:w-64">
+                                <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+                                <Input
+                                    className="h-9 pl-9"
+                                    placeholder="Buscar cliente, teléfono o código"
+                                    value={bookingSearch}
+                                    onChange={(event) => setBookingSearch(event.target.value)}
+                                />
+                            </div>
                             <Select value={bookingStatus} onValueChange={setBookingStatus}>
-                                <SelectTrigger className="h-9 w-full sm:w-40">
+                                <SelectTrigger className="h-9 w-full sm:w-44">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -435,20 +461,15 @@ export function TenantDetail({ tenant, onBack, onOpenUsers }) {
                                     <SelectItem value="cancelled">Cancelada</SelectItem>
                                 </SelectContent>
                             </Select>
-                            <RangeControls
-                                range={range}
-                                setRange={setRange}
-                                activePreset={activePreset}
-                                setActivePreset={setActivePreset}
-                            />
                         </div>
                     </div>
 
-                    <Card>
-                        <CardContent className="pt-6">
+                    <Card className="min-w-0">
+                        <CardContent className="overflow-x-auto pt-6">
                             <Table>
                                 <TableHeader>
                                     <TableRow>
+                                        <TableHead>Código</TableHead>
                                         <TableHead>Fecha</TableHead>
                                         <TableHead>Cliente</TableHead>
                                         <TableHead>Servicio</TableHead>
@@ -459,14 +480,14 @@ export function TenantDetail({ tenant, onBack, onOpenUsers }) {
                                 <TableBody>
                                     {isLoadingBookings && (
                                         <TableRow>
-                                            <TableCell colSpan={5} className="py-8 text-center">
+                                            <TableCell colSpan={6} className="py-8 text-center">
                                                 <LoaderCircle className="text-primary mx-auto size-5 animate-spin" />
                                             </TableCell>
                                         </TableRow>
                                     )}
                                     {!isLoadingBookings && bookings.length === 0 && (
                                         <TableRow>
-                                            <TableCell colSpan={5} className="text-muted-foreground py-8 text-center">
+                                            <TableCell colSpan={6} className="text-muted-foreground py-8 text-center">
                                                 Sin reservas para mostrar.
                                             </TableCell>
                                         </TableRow>
@@ -474,6 +495,9 @@ export function TenantDetail({ tenant, onBack, onOpenUsers }) {
                                     {!isLoadingBookings &&
                                         bookings.map((booking) => (
                                             <TableRow key={booking.id}>
+                                                <TableCell className="font-mono text-xs font-medium">
+                                                    #{booking.reference_code ?? String(booking.id).slice(-6).toUpperCase()}
+                                                </TableCell>
                                                 <TableCell className="text-xs capitalize">
                                                     {formatDateTime(booking.starts_at)}
                                                 </TableCell>

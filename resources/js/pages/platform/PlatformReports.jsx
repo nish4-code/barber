@@ -16,10 +16,11 @@ const toDateKey = (date) => {
     return `${date.getFullYear()}-${month}-${day}`;
 };
 
-const rangeForDays = (days) => {
-    const end = new Date();
+const rangeForDays = (days, forwardDays = 30) => {
     const start = new Date();
-    start.setDate(end.getDate() - (days - 1));
+    const end = new Date();
+    start.setDate(start.getDate() - (days - 1));
+    end.setDate(end.getDate() + forwardDays);
 
     return { from: toDateKey(start), to: toDateKey(end) };
 };
@@ -116,8 +117,12 @@ export function PlatformReports({ onOpenTenant }) {
                         className="h-9 w-full sm:w-[142px]"
                         value={range.from}
                         onChange={(event) => {
+                            const nextFrom = event.target.value;
                             setActivePreset(null);
-                            setRange((previous) => ({ ...previous, from: event.target.value }));
+                            setRange((previous) => ({
+                                from: nextFrom,
+                                to: previous.to && nextFrom > previous.to ? nextFrom : previous.to,
+                            }));
                         }}
                     />
                     <Input
@@ -126,8 +131,12 @@ export function PlatformReports({ onOpenTenant }) {
                         className="h-9 w-full sm:w-[142px]"
                         value={range.to}
                         onChange={(event) => {
+                            const nextTo = event.target.value;
                             setActivePreset(null);
-                            setRange((previous) => ({ ...previous, to: event.target.value }));
+                            setRange((previous) => ({
+                                from: previous.from && nextTo < previous.from ? nextTo : previous.from,
+                                to: nextTo,
+                            }));
                         }}
                     />
                     <Button asChild className="col-span-2 w-full sm:w-auto">
