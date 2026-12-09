@@ -419,7 +419,20 @@ export function BookingSection({ config, design = 'barber', selectedServiceId, o
                                     <h3 className={`mb-6 font-display text-[28px] md:text-[36px] ${headingClass}`}>
                                         {copy.serviceQuestion}
                                     </h3>
-                                    {isStacked ? (
+                                    {config.services.length === 0 ? (
+                                        <div className={`border border-cream/20 bg-ink/30 p-6 text-center ${optionShape}`}>
+                                            <p className="text-[14px] text-paper">
+                                                Aún no hay servicios publicados para reserva online.
+                                            </p>
+                                            <a
+                                                href={phoneHref}
+                                                className="mt-4 inline-flex items-center gap-2 text-[13px] font-medium text-copper no-underline hover:underline"
+                                            >
+                                                <Phone className="size-4" strokeWidth={1.6} aria-hidden="true" />
+                                                <span>Contáctanos al {config.phone}</span>
+                                            </a>
+                                        </div>
+                                    ) : isStacked ? (
                                         <div className="border-t border-cream/15">
                                             {config.services.map((service, index) => {
                                                 const isActive = service.id === selectedService?.id;

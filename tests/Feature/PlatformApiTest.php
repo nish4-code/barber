@@ -5,6 +5,9 @@ namespace Tests\Feature;
 use App\Models\Booking;
 use App\Models\BusinessHour;
 use App\Models\Customer;
+use App\Models\NavLink;
+use App\Models\PortfolioItem;
+use App\Models\Service;
 use App\Models\ShopSetting;
 use App\Models\Tenant;
 use App\Models\User;
@@ -382,5 +385,36 @@ class PlatformApiTest extends TestCase
         $this->actingAs($tenantAdmin)
             ->get('/api/v1/platform/tenants/'.$tenant->id.'/receipt?format=a4')
             ->assertForbidden();
+    }
+
+    public function test_new_tenant_is_provisioned_with_default_services_and_landing_content(): void
+    {
+        $response = $this->actingAs($this->superAdmin())
+            ->postJson('/api/v1/platform/tenants', [
+                'name' => 'Estudio Bento',
+                'slug' => 'estudio-bento',
+                'status' => 'active',
+                'plan' => 'pro',
+                'design' => 'bento',
+                'admin_name' => 'Admin Bento',
+                'admin_email' => 'admin@bento.test',
+                'admin_password' => 'secret1234',
+            ])
+            ->assertCreated();
+
+        $tenantId = $response->json('data.id');
+
+        $this->assertGreaterThanOrEqual(
+            4,
+            Service::withoutGlobalScopes()->where('tenant_id', $tenantId)->where('is_active', true)->count()
+        );
+        $this->assertGreaterThanOrEqual(
+            4,
+            NavLink::withoutGlobalScopes()->where('tenant_id', $tenantId)->where('is_active', true)->count()
+        );
+        $this->assertGreaterThanOrEqual(
+            4,
+            PortfolioItem::withoutGlobalScopes()->where('tenant_id', $tenantId)->where('is_active', true)->count()
+        );
     }
 }
